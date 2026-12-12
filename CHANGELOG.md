@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12: time-aware, window-generic usage verdicts
+
+- `check_usage.py` treats each pool as **any number of windows of any length**, taken from the data
+  (Codex `window_minutes`; names like `five_hour` / `seven_day` / `Weekly Limit` for Claude and Antigravity). It
+  makes no assumption that vendors share window lengths or reset times.
+- Verdicts are **time-aware**, based on an estimated burn rate (the faster of the recent rate from a local history
+  of readings and the window average), time to reset, and time to empty, against a 30-min horizon (20-min check
+  interval plus 10 min to hand off).
+  - 90% with 5 min left → ok; 95% with 4 h left → handoff.
+  - ≤ 5% left on a window that resets far away → handoff.
+- `--room` tells a session whether an earlier session's pool can take work back; it replaces the fixed "5h ≤ 50%" rule.
+
 ## 2026-12-12: hand-back and chained handoffs
 
 - When a successor runs low, it first **hands back** to an earlier session in the handoff chain (original

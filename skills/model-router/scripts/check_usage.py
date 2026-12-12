@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report how much of each subscription quota pool is used, and whether to hand off.
+"""Report each subscription quota pool's usage windows and whether to keep going, warn or hand off.
 
 Pools and where the numbers come from (all read-only):
   codex       ChatGPT Plus / Codex: newest `rate_limits` event in Codex rollout logs
@@ -8,19 +8,37 @@ Pools and where the numbers come from (all read-only):
   ag-claude   Google AI Pro, "Claude and GPT models" meter in Antigravity: `agy usage`.
   claude      Claude Pro: Omnigent's own statusLine capture for Claude Code sessions
               (<tmp>/omnigent-*/claude-native/<session>/context_raw.json, field `rate_limits`),
-              newest file wins. Outside Omnigent: the cache written by claude_statusline_tap.py
-              (~/.cache/model-router/claude-rate-limits.json). "unknown" if neither exists.
+              newest file wins. Outside Omnigent: the cache written by claude_statusline_tap.py.
 
-Verdict per pool, from the worse of the 5-hour and weekly windows:
-  ok        below the warn thresholds
-  warn      5h >= 75% or weekly >= 85%: send new non-critical work to another pool
-  handoff   5h >= 90% or weekly >= 95%: checkpoint now and hand off to another vendor
-  unknown   no data (treat as `warn` for anything that would take > 30 minutes)
+WINDOWS ARE GENERIC. A pool may have any number of windows of any length (5 hours, a day, a week,
+a month...). Each window's length comes from the data itself: Codex reports `window_minutes`; Claude
+and Antigravity name their windows ("five_hour", "seven_day", "Weekly Limit") and the name is parsed.
+Nothing assumes that the vendors share the same windows or reset at the same time of day.
+
+THE VERDICT IS TIME-AWARE. For every window:
+  rate      = estimated burn in %/min: the larger of the recent rate (from earlier runs of this script,
+              kept in ~/.cache/model-router/usage-history.jsonl) and the window-average rate
+              (used / elapsed). The larger one is the safer guess.
+  horizon   = CHECK_EVERY + HANDOFF_TAKES minutes (default 20 + 10): how long until we can next act.
+  - resets within the horizon and the projected use at reset stays < 98%  -> ok ("push on, it resets soon")
+  - otherwise time_to_exhaust = (100 - used) / rate:
+      <= horizon, or <= 2% left, or <= 5% left with the reset > 3 x horizon away
+        (the window average under-estimates an active session's burn on long windows) -> handoff
+      <= 3 x horizon, or >= 85% used                -> warn
+      else                                          -> ok
+  - window length unknown and no history: fixed fallback thresholds (warn 75%, handoff 90%).
+The pool verdict is the worst window. Example: 90% used with 5 min to reset -> ok; 95% used with
+4 h to reset -> handoff.
+
+ROOM (for handing work BACK to a pool): every window is ok, the shortest window is <= 50% used, and
+no window is >= 85% used. This leaves a margin so sessions don't bounce back and forth.
 
 Usage:
-  check_usage.py                 table for all pools
+  check_usage.py                 table for all pools and windows
   check_usage.py --json          JSON for all pools
   check_usage.py --pool codex    one line; exit code 0 ok, 10 warn/unknown, 20 handoff
+  check_usage.py --pool codex --room   exit 0 if the pool has room to take work back, else 1
+  Tunables (env): MODEL_ROUTER_CHECK_EVERY_MIN (20), MODEL_ROUTER_HANDOFF_TAKES_MIN (10)
 """
 import argparse
 import datetime as dt
@@ -28,58 +46,162 @@ import glob
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
 import time
 
-WARN_5H, HANDOFF_5H = 75.0, 90.0
-WARN_WK, HANDOFF_WK = 85.0, 95.0
-CLAUDE_CACHE = pathlib.Path(os.environ.get("MODEL_ROUTER_CACHE", "~/.cache/model-router")).expanduser() / "claude-rate-limits.json"
+CACHE = pathlib.Path(os.environ.get("MODEL_ROUTER_CACHE", "~/.cache/model-router")).expanduser()
+CLAUDE_CACHE = CACHE / "claude-rate-limits.json"
+HISTORY = CACHE / "usage-history.jsonl"
+CHECK_EVERY = float(os.environ.get("MODEL_ROUTER_CHECK_EVERY_MIN", 20))
+HANDOFF_TAKES = float(os.environ.get("MODEL_ROUTER_HANDOFF_TAKES_MIN", 10))
+HORIZON = CHECK_EVERY + HANDOFF_TAKES
+FALLBACK_WARN, FALLBACK_HANDOFF = 75.0, 90.0
 NOW = time.time()
+RANK = {"ok": 0, "unknown": 1, "warn": 2, "handoff": 3}
+
+_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+        "nine": 9, "ten": 10, "twelve": 12, "fourteen": 14, "twenty-four": 24, "thirty": 30}
+_UNIT = {"min": 1, "minute": 1, "h": 60, "hr": 60, "hour": 60, "d": 1440, "day": 1440,
+         "w": 10080, "wk": 10080, "week": 10080, "month": 43200}
 
 
-def window(used, resets_at):
-    """A window dict; a window whose reset time has passed is reported as 0% used."""
-    if used is None:
+def length_from_name(name):
+    """'five_hour' -> 300, 'seven_day' -> 10080, 'Weekly Limit Remaining' -> 10080, '5h' -> 300, 'Daily' -> 1440."""
+    n = name.lower().replace("_", " ").replace("-", " ")
+    for word, val in (("weekly", 10080), ("daily", 1440), ("hourly", 60), ("monthly", 43200)):
+        if word in n:
+            return val
+    m = re.search(r"(\d+(?:\.\d+)?|" + "|".join(sorted(_NUM, key=len, reverse=True)) + r")\s*(minutes?|min|hours?|hr|h|days?|d|weeks?|wk|w|months?)\b", n)
+    if not m:
         return None
-    if resets_at is not None and resets_at < NOW:
-        used = 0.0
-    return {"used_pct": round(float(used), 1), "resets_at": resets_at,
-            "resets_in_min": None if resets_at is None else max(0, round((resets_at - NOW) / 60))}
+    qty = float(m.group(1)) if m.group(1)[0].isdigit() else _NUM[m.group(1)]
+    unit = m.group(2)
+    if unit.endswith("s") and unit not in _UNIT:
+        unit = unit[:-1]
+    return qty * _UNIT.get(unit, 0) or None
 
 
-def verdict(five, week):
-    if five is None and week is None:
-        return "unknown"
-    f = five["used_pct"] if five else 0
-    w = week["used_pct"] if week else 0
-    if f >= HANDOFF_5H or w >= HANDOFF_WK:
-        return "handoff"
-    if f >= WARN_5H or w >= WARN_WK:
-        return "warn"
-    return "ok"
+def load_history():
+    if not HISTORY.exists():
+        return []
+    rows = []
+    for line in HISTORY.read_text().splitlines():
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if NOW - r.get("t", 0) < 8 * 86400:
+            rows.append(r)
+    return rows
+
+
+def save_history(rows, new):
+    CACHE.mkdir(parents=True, exist_ok=True)
+    keep = rows + new
+    HISTORY.write_text("".join(json.dumps(r) + "\n" for r in keep[-5000:]))
+
+
+def recent_rate(history, pool, name, resets_at, used, observed_at):
+    """%/min from the oldest snapshot of the same window instance in the last 90 min (>= 3 min apart)."""
+    best = None
+    for r in history:
+        if r["pool"] != pool or r["window"] != name:
+            continue
+        if resets_at and r.get("resets_at") and abs(r["resets_at"] - resets_at) > 900:
+            continue  # a different instance of the window (it has rolled over since)
+        dt_min = (observed_at - r["t"]) / 60
+        if 3 <= dt_min <= 90 and r["used"] <= used and (best is None or r["t"] < best["t"]):
+            best = r
+    if best is None:
+        return None
+    return (used - best["used"]) / ((observed_at - best["t"]) / 60)
+
+
+def assess(pool, name, used, resets_at, length_min, observed_at, history):
+    """Build one window record with a time-aware verdict."""
+    w = {"window": name, "length_min": length_min, "used_pct": None if used is None else round(float(used), 1),
+         "resets_at": resets_at, "resets_in_min": None, "rate_pct_per_min": None,
+         "exhaust_in_min": None, "verdict": "unknown", "why": "no data"}
+    if used is None:
+        return w
+    used = float(used)
+    if resets_at is not None and resets_at <= NOW:
+        w.update(used_pct=0.0, resets_in_min=0, verdict="ok", why="window has reset since last reading")
+        return w
+    r_min = None if resets_at is None else (resets_at - NOW) / 60
+    w["resets_in_min"] = None if r_min is None else round(r_min)
+    rates = []
+    rr = recent_rate(history, pool, name, resets_at, used, observed_at)
+    if rr is not None:
+        rates.append(rr)
+    if length_min and r_min is not None:
+        elapsed = length_min - r_min
+        if elapsed >= 5:
+            rates.append(used / elapsed)
+    if not rates:
+        v = "handoff" if used >= FALLBACK_HANDOFF else "warn" if used >= FALLBACK_WARN else "ok"
+        w.update(verdict=v, why=f"fixed thresholds (window length unknown): {used:.0f}% used")
+        return w
+    rate = max(rates)
+    w["rate_pct_per_min"] = round(rate, 3)
+    left = 100.0 - used
+    if r_min is not None and r_min <= HORIZON and used + rate * r_min < 98:
+        w.update(verdict="ok", why=f"resets in {r_min:.0f} min before it can run out (projected {used + rate * r_min:.0f}%)")
+        return w
+    t_ex = float("inf") if rate <= 0 else left / rate
+    w["exhaust_in_min"] = None if t_ex == float("inf") else round(t_ex)
+    reset_txt = "" if r_min is None else f", resets in {r_min:.0f} min"
+    far_reset = r_min is None or r_min > 3 * HORIZON
+    if t_ex <= HORIZON or left <= 2 or (left <= 5 and far_reset):
+        w.update(verdict="handoff", why=f"{used:.0f}% used, ~{t_ex:.0f} min to empty at {rate:.2f}%/min{reset_txt}")
+    elif t_ex <= 3 * HORIZON or used >= 85:
+        w.update(verdict="warn", why=f"{used:.0f}% used, ~{t_ex:.0f} min to empty{reset_txt}")
+    else:
+        w.update(verdict="ok", why=f"{used:.0f}% used{reset_txt}")
+    return w
+
+
+def pool_record(pool, windows, source, observed_at, extra=None):
+    known = [w for w in windows if w["used_pct"] is not None]
+    verdict = max((w["verdict"] for w in known), key=RANK.get) if known else "unknown"
+    room = bool(known) and all(w["verdict"] == "ok" for w in known)
+    if room:
+        lengths = [w for w in known if w["length_min"]]
+        shortest = min(lengths, key=lambda w: w["length_min"]) if lengths else known[0]
+        room = shortest["used_pct"] <= 50 and all(w["used_pct"] < 85 for w in known)
+    rec = {"pool": pool, "verdict": verdict, "room": room, "windows": windows, "source": source,
+           "data_age_min": None if observed_at is None else round((NOW - observed_at) / 60)}
+    rec.update(extra or {})
+    return rec
 
 
 def read_lines(path):
     if path.endswith(".zst"):
         try:
-            out = subprocess.run(["zstd", "-dc", path], capture_output=True, text=True, timeout=30).stdout
+            return subprocess.run(["zstd", "-dc", path], capture_output=True, text=True, timeout=30).stdout.splitlines()
         except (OSError, subprocess.TimeoutExpired):
             return []
-        return out.splitlines()
     with open(path, errors="replace") as fh:
         return fh.readlines()
 
 
-def codex():
+def iso_to_ts(s):
+    try:
+        return dt.datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def codex(history):
     roots = [os.path.expanduser("~/.codex/sessions")] + glob.glob(os.path.expanduser("~/.omnigent/codex-native/*/codex-home/sessions"))
     files = []
     for r in roots:
         files += glob.glob(f"{r}/**/*.jsonl", recursive=True) + glob.glob(f"{r}/**/*.jsonl.zst", recursive=True)
-    files = sorted(files, key=os.path.getmtime, reverse=True)[:8]
-    best = None  # (timestamp, rate_limits)
-    for f in files:
+    best = None
+    for f in sorted(files, key=os.path.getmtime, reverse=True)[:8]:
         for line in reversed(read_lines(f)):
             if '"rate_limits"' not in line:
                 continue
@@ -90,49 +212,44 @@ def codex():
             rl = (ev.get("payload") or {}).get("rate_limits") or ev.get("rate_limits")
             if not rl or rl.get("limit_id", "codex") != "codex":
                 continue
-            ts = ev.get("timestamp", "")
-            if best is None or ts > best[0]:
-                best = (ts, rl)
+            if best is None or ev.get("timestamp", "") > best[0]:
+                best = (ev.get("timestamp", ""), rl)
             break
     if not best:
-        return {"pool": "codex", "verdict": "unknown", "source": "no Codex rollout logs with rate_limits"}
+        return pool_record("codex", [], "no Codex rollout logs with rate_limits", None)
     ts, rl = best
-    p, s = rl.get("primary") or {}, rl.get("secondary") or {}
-    five, week = window(p.get("used_percent"), p.get("resets_at")), window(s.get("used_percent"), s.get("resets_at"))
-    age = None
-    try:
-        age = round((NOW - dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()) / 60)
-    except ValueError:
-        pass
-    return {"pool": "codex", "five_hour": five, "weekly": week, "verdict": verdict(five, week),
-            "data_age_min": age, "plan": rl.get("plan_type"),
-            "paid_credits": (rl.get("credits") or {}).get("has_credits"),
-            "source": "Codex rollout log (updates only when a Codex session runs)"}
+    obs = iso_to_ts(ts) or NOW
+    windows = []
+    for key, val in rl.items():  # primary, secondary, and any future window
+        if isinstance(val, dict) and "used_percent" in val:
+            length = val.get("window_minutes")
+            name = f"{key} ({length / 60:g}h)" if length else key
+            windows.append(assess("codex", name, val.get("used_percent"), val.get("resets_at"), length, obs, history))
+    return pool_record("codex", windows, "Codex rollout log (updates while a Codex session runs)", obs,
+                       {"plan": rl.get("plan_type"), "paid_credits": (rl.get("credits") or {}).get("has_credits")})
 
 
-def agy():
+def agy(history):
     try:
         out = subprocess.run(["agy", "usage"], capture_output=True, text=True, timeout=60).stdout
     except (OSError, subprocess.TimeoutExpired) as e:
-        return [{"pool": p, "verdict": "unknown", "source": f"agy usage failed: {e}"} for p in ("gemini", "ag-claude")]
+        return [pool_record(p, [], f"agy usage failed: {e}", None) for p in ("gemini", "ag-claude")]
     meters = {}
     for line in out.splitlines():
-        cols = line.split("\t")
-        if len(cols) < 4 or not cols[2].strip().endswith("%"):
+        cols = [c.strip() for c in line.split("\t")]
+        if len(cols) < 4 or not cols[2].endswith("%"):
             continue
-        name, kind, remaining, reset = cols[0].strip(), cols[1].lower(), float(cols[2].strip().rstrip("%")), cols[3].strip()
-        try:
-            reset_ts = dt.datetime.fromisoformat(reset.replace("Z", "+00:00")).timestamp()
-        except ValueError:
-            reset_ts = None
-        key = "five_hour" if "five" in kind or "5" in kind else "weekly"
-        meters.setdefault(name, {})[key] = window(100.0 - remaining, reset_ts)
+        meter, label, pct, reset = cols[0], cols[1], cols[2], cols[3]
+        remaining = float(pct.rstrip("%"))
+        used = remaining if "used" in label.lower() and "remaining" not in label.lower() else 100.0 - remaining
+        name = re.sub(r"\s*(limit)?\s*(remaining|used)\s*$", "", label, flags=re.I).strip() or label
+        meters.setdefault(meter, []).append(assess(
+            "gemini" if meter.lower().startswith("gemini") else "ag-claude",
+            name, used, iso_to_ts(reset), length_from_name(label), NOW, history))
     res = []
     for pool, label in (("gemini", "Gemini Models"), ("ag-claude", "Claude and GPT models")):
-        m = meters.get(label, {})
-        res.append({"pool": pool, "five_hour": m.get("five_hour"), "weekly": m.get("weekly"),
-                    "verdict": verdict(m.get("five_hour"), m.get("weekly")), "data_age_min": 0,
-                    "source": f"agy usage ({label})"})
+        ws = next((v for k, v in meters.items() if k.lower() == label.lower()), [])
+        res.append(pool_record(pool, ws, f"agy usage ({label})", NOW))
     return res
 
 
@@ -146,63 +263,85 @@ def _omnigent_claude_captures():
     return sorted(files, key=os.path.getmtime, reverse=True)
 
 
-def claude():
+def claude(history):
     for f in _omnigent_claude_captures()[:10]:
         try:
             rl = json.loads(pathlib.Path(f).read_text()).get("rate_limits") or {}
         except (OSError, ValueError):
             continue
-        five_raw, week_raw = rl.get("five_hour") or {}, rl.get("seven_day") or {}
-        if not five_raw and not week_raw:
-            continue
-        five = window(five_raw.get("used_percentage"), five_raw.get("resets_at"))
-        week = window(week_raw.get("used_percentage"), week_raw.get("resets_at"))
-        return {"pool": "claude", "five_hour": five, "weekly": week, "verdict": verdict(five, week),
-                "data_age_min": round((NOW - os.path.getmtime(f)) / 60),
-                "source": "Omnigent Claude Code status capture (updates while a Claude session is active)"}
+        obs = os.path.getmtime(f)
+        windows = [assess("claude", key, val.get("used_percentage", val.get("used_percent")),
+                          val.get("resets_at") if not isinstance(val.get("resets_at"), str) else iso_to_ts(val["resets_at"]),
+                          val.get("window_minutes") or length_from_name(key), obs, history)
+                   for key, val in rl.items() if isinstance(val, dict)]
+        if windows:
+            return pool_record("claude", windows, "Omnigent Claude Code status capture (updates while a Claude session is active)", obs)
     if CLAUDE_CACHE.exists():
         try:
             d = json.loads(CLAUDE_CACHE.read_text())
         except ValueError:
-            d = None
-        if d:
-            five = window(d.get("five_hour_pct"), d.get("five_hour_resets_at"))
-            week = window(d.get("weekly_pct"), d.get("weekly_resets_at"))
-            return {"pool": "claude", "five_hour": five, "weekly": week, "verdict": verdict(five, week),
-                    "data_age_min": round((NOW - d.get("written_at", NOW)) / 60),
-                    "source": "claude_statusline_tap cache"}
-    return {"pool": "claude", "verdict": "unknown",
-            "source": "no Claude Code session has reported usage yet (any Omnigent Claude session will); or /usage"}
+            d = {}
+        obs = d.get("written_at", NOW)
+        windows = [assess("claude", "five_hour", d.get("five_hour_pct"), d.get("five_hour_resets_at"), 300, obs, history),
+                   assess("claude", "seven_day", d.get("weekly_pct"), d.get("weekly_resets_at"), 10080, obs, history)]
+        if any(w["used_pct"] is not None for w in windows):
+            return pool_record("claude", windows, "claude_statusline_tap cache", obs)
+    return pool_record("claude", [], "no Claude Code session has reported usage yet (any Omnigent Claude session will); or /usage", None)
+
+
+def snapshots(pools):
+    out = []
+    for p in pools.values():
+        obs = NOW - 60 * (p.get("data_age_min") or 0)
+        for w in p["windows"]:
+            if w["used_pct"] is not None:
+                out.append({"t": obs, "pool": p["pool"], "window": w["window"], "used": w["used_pct"], "resets_at": w["resets_at"]})
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--pool", choices=["claude", "codex", "gemini", "ag-claude"])
+    ap.add_argument("--room", action="store_true", help="with --pool: exit 0 if the pool has room to take work back")
     a = ap.parse_args()
+    history = load_history()
     pools = {}
     if a.pool in (None, "claude"):
-        pools["claude"] = claude()
+        pools["claude"] = claude(history)
     if a.pool in (None, "codex"):
-        pools["codex"] = codex()
+        pools["codex"] = codex(history)
     if a.pool in (None, "gemini", "ag-claude"):
-        for r in agy():
+        for r in agy(history):
             pools[r["pool"]] = r
+    # remember readings (dedup identical readings) so the next run can estimate the recent burn rate
+    seen = {(r["pool"], r["window"], r["used"], round(r["t"])) for r in history}
+    save_history(history, [s for s in snapshots(pools) if (s["pool"], s["window"], s["used"], round(s["t"])) not in seen])
+
     if a.pool:
         r = pools[a.pool]
-        f = (r.get("five_hour") or {}).get("used_pct", "?")
-        w = (r.get("weekly") or {}).get("used_pct", "?")
-        print(f"{a.pool}: {r['verdict']} (5h {f}%, weekly {w}%; {r['source']})")
+        worst = max(r["windows"], key=lambda w: RANK[w["verdict"]], default=None)
+        why = worst["why"] if worst else r["source"]
+        if a.room:
+            print(f"{a.pool}: room={'yes' if r['room'] else 'no'} (verdict {r['verdict']}; {why})")
+            sys.exit(0 if r["room"] else 1)
+        print(f"{a.pool}: {r['verdict']} ({why})")
         sys.exit({"ok": 0, "warn": 10, "unknown": 10, "handoff": 20}[r["verdict"]])
     if a.json:
-        print(json.dumps({"checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "pools": pools}, indent=1))
+        print(json.dumps({"checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                          "horizon_min": HORIZON, "pools": pools}, indent=1))
         return
-    print(f"{'pool':10} {'verdict':8} {'5h used':>8} {'resets':>8} {'week used':>9} {'resets':>8} {'age':>5}  source")
+    fmt = lambda v, s="": "-" if v is None else f"{v}{s}"
+    print(f"{'pool':10} {'verdict':8} {'room':4}  {'window':14} {'used':>6} {'resets':>8} {'%/min':>6} {'empty in':>8}  why")
     for r in pools.values():
-        f, w = r.get("five_hour") or {}, r.get("weekly") or {}
-        fmt = lambda v, s="%": "-" if v is None else f"{v}{s}"
-        print(f"{r['pool']:10} {r['verdict']:8} {fmt(f.get('used_pct')):>8} {fmt(f.get('resets_in_min'), 'm'):>8} "
-              f"{fmt(w.get('used_pct')):>9} {fmt(w.get('resets_in_min'), 'm'):>8} {fmt(r.get('data_age_min'), 'm'):>5}  {r['source']}")
+        rows = r["windows"] or [None]
+        for i, w in enumerate(rows):
+            head = f"{r['pool']:10} {r['verdict']:8} {('yes' if r['room'] else 'no'):4}" if i == 0 else " " * 24
+            if w is None:
+                print(f"{head}  {'-':14} {'-':>6} {'-':>8} {'-':>6} {'-':>8}  {r['source']}")
+                continue
+            print(f"{head}  {w['window'][:14]:14} {fmt(w['used_pct'], '%'):>6} {fmt(w['resets_in_min'], 'm'):>8} "
+                  f"{fmt(w['rate_pct_per_min']):>6} {fmt(w['exhaust_in_min'], 'm'):>8}  {w['verdict']}: {w['why']}")
 
 
 if __name__ == "__main__":

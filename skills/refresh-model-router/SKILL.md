@@ -150,7 +150,9 @@ matter, then:
   that the domain grids are up to date with `domains.json`.
 - Run `python3 MR/scripts/check_usage.py`. Every pool should report numbers. Claude's comes from Omnigent's
   per-session Claude Code status capture (`<tmp>/omnigent-*/claude-native/*/context_raw.json`, `rate_limits`). If a vendor changed its usage output (the `agy usage` columns, or the Codex `rate_limits` event in
-  rollout logs), fix the parser, and update the thresholds if the plans' windows changed.
+  rollout logs), fix the parser. Window lengths are read from the data (`window_minutes`, or names like `five_hour`, `Weekly`), so a new or
+  changed window should just work. Confirm each window shows a sensible `length_min` in `--json`, and teach
+  `length_from_name` any new naming.
 - Spot-check reachability: every `AG` tuple must appear in `agy models`. Every `CX` model must be listed on
   learn.chatgpt.com/codex/models for Plus. No `CC` non-† cell may use a credits-only model.
 - Do a quick live smoke test of 1-2 changed tuples per surface with a trivial prompt (e.g. "reply OK"), and stop

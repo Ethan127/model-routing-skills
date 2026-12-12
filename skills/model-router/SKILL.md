@@ -185,7 +185,7 @@ There are four independent pools. Spreading work across them is the biggest thro
 
 - Before a large fan-out (≥5 workers or >1 hour of work), check the pools and spread workers across
   them. Same-tier substitutes are listed in `references/tuples.md` (tiers S/A/B/C/D).
-- When a pool is at `warn` (5h ≥ 75% or weekly ≥ 85%), send new Default/Cheap work to the fallbacks and keep the
+- When a pool is at `warn` (see "Usage watchdog"), send new Default/Cheap work to the fallbacks and keep the
   remaining headroom for Smart/SOTA work that needs that pool.
 
 ## Usage watchdog and vendor handoff (automatic)
@@ -193,10 +193,20 @@ There are four independent pools. Spreading work across them is the biggest thro
 The user wants to run continuously. **Never let a session hit a hard limit mid-change.** Hand the
 work to another vendor *before* the limit, automatically, and tell the user what you did.
 
-**Check usage** with `python3 scripts/check_usage.py` (this skill's folder; read-only). It prints each pool's
-5h and weekly use and a verdict: `ok`, `warn` (5h ≥ 75% or weekly ≥ 85%), `handoff` (5h ≥ 90% or
-weekly ≥ 95%) or `unknown`. `--pool codex` prints one line and exits 0 / 10 / 20 for ok / warn-or-unknown / handoff;
-`--json` gives everything. Your own pool: Claude Code session → `claude`; Codex → `codex`;
+**Check usage** with `python3 scripts/check_usage.py` (this skill's folder; read-only). It lists every usage
+window of every pool, with its length, % used, time to reset, burn rate and time to empty, plus a verdict:
+`ok`, `warn`, `handoff` or `unknown`. `--pool codex` prints one line and exits 0 / 10 / 20 for
+ok / warn-or-unknown / handoff. `--pool X --room` exits 0 if pool X has room to take work back. `--json` gives everything.
+
+The verdict is **time-aware and window-generic**. Don't second-guess it with fixed percentages:
+- **Any window shape.** Vendors may use different window lengths (5 hours, a day, a week, a month) that
+  reset at different times of day. The script reads each window's length and reset time from the data.
+- **Time matters, not just the percentage.** It estimates the burn rate: the faster of the recent rate from
+  earlier checks and the window's average. Then it asks whether the window resets before it runs out, and
+  whether it runs out before the next check (20 min, plus 10 min to hand off). 90% used with 5 minutes to
+  reset → `ok`, keep pushing. 95% used with 4 hours to reset → `handoff`.
+- **Near-empty long windows.** On a window that resets far away, ≤ 5% left is a `handoff` even at a low
+  average rate, because an active session burns much faster than the window's long-run average. Your own pool: Claude Code session → `claude`; Codex → `codex`;
 Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
 
 **When to check:**
@@ -226,7 +236,8 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
    first option that works:
    1. **Hand back to an earlier session in the chain.** Try the **original session first** (the user's main
       conversation), then the other earlier sessions, most recent first. One qualifies when:
-      - its pool has room: verdict `ok` **and** 5h used ≤ 50% (the margin stops sessions bouncing back and forth);
+      - its pool has room: `check_usage.py --pool <theirs> --room` exits 0. That means every window is `ok`, the
+        shortest window is ≤ 50% used and none is ≥ 85%; the margin stops sessions bouncing back and forth.
       - `sys_session_get_info(session_id)` shows it not archived, with `runner_online: true`;
       - for refusal-prone work, it is not a Claude session.
 
