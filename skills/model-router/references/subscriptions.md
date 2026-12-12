@@ -44,6 +44,13 @@ not published for most surfaces, so use the in-product meters (`/usage`, `agy us
 
 ## Machine facts (checked 2026-12-12)
 
+- **Omnigent** is the user's agent runtime. Native agents available on this host are `claude-native-ui`
+  (Claude Code), `codex-native-ui` (Codex) and `antigravity-native-ui` (Antigravity), plus the built-in `polly`
+  (cross-harness coding orchestrator with reviewer) and `debby` (Claude + GPT debate partner).
+  Smoke-tested on 2026-12-12 via `sys_session_create` + `sys_session_send`:
+  - `codex-native-ui` with `model="gpt-6.3-astra"` and `reasoning_effort="low"` replied OK.
+  - `antigravity-native-ui` with `model="gemini-4-hydrogen-low"` and no `reasoning_effort` (Antigravity takes the effort inside the model id) replied OK.
+
 - `claude` 2.1.346 at `~/.local/bin/claude`. `codex` 0.177.3 at `/usr/local/bin/codex` (config default:
   `gpt-6.2-sol`, effort `xhigh`, `web_search = "live"`). `agy` at `~/.local/bin/agy`.
 - `agy models` listed: gemini-4-neon-{low,medium,high,xhigh}, gemini-4-carbon-{low,medium,high},

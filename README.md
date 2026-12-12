@@ -5,7 +5,7 @@ ChatGPT Plus + Google AI Pro** setup.
 
 | Skill | What it does |
 |---|---|
-| [`skills/model-router`](skills/model-router/SKILL.md) | 30 task categories × **Cheap / Default / Smart / SOTA** columns. Each cell is a specific `surface model@effort` tuple with a fallback in another quota pool, plus quota-pool balancing, a cost guard and copy-paste invocation commands for `claude`, `codex` and `agy`. |
+| [`skills/model-router`](skills/model-router/SKILL.md) | 30 task categories × **Cheap / Default / Smart / SOTA** columns. Each cell is a specific `surface model@effort` tuple with a fallback in another quota pool, plus quota-pool balancing, a cost guard, and dispatch instructions: **Omnigent native sessions first** (`claude-native-ui` / `codex-native-ui` / `antigravity-native-ui`, plus `polly` and `debby`), with terminal commands as a fallback. |
 | [`skills/refresh-model-router`](skills/refresh-model-router/SKILL.md) | The procedure (and scripts) to redo the research when new models or plan changes land: gather per-effort Artificial Analysis and Epoch AI data, re-check plans, re-decide every cell, validate, publish. |
 
 **Snapshot: 2026-12-12.** The main sources are the Artificial Analysis Intelligence Index v5.0.2 (scored per effort level),

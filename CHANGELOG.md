@@ -14,3 +14,13 @@
   - GPT-6.3 Astra has no Epoch scores yet.
   - Security, computer use and code review have no current independent benchmarks.
   - It is unclear whether work reimburses Fable usage credits.
+
+## 2026-12-12: Omnigent-native dispatch
+
+- model-router now says to dispatch through **Omnigent native sessions** (`sys_session_create` + `sys_session_send`
+  on `claude-native-ui`, `codex-native-ui` or `antigravity-native-ui`, passing `model` and `reasoning_effort`) instead of terminal
+  commands. The harness's built-in subagent is for quick same-family helpers; `polly` handles coding orchestration with review
+  and `debby` handles Claude+GPT panels. The CLI commands are kept only as a fallback outside Omnigent.
+- Smoke-tested via Omnigent: Codex `gpt-6.3-astra` @ `low` and Antigravity `gemini-4-hydrogen-low` both replied OK.
+  Antigravity takes the effort inside the model id.
+- refresh-model-router now inventories Omnigent agents and smoke-tests through Omnigent sessions.

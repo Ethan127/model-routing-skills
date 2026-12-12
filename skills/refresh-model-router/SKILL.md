@@ -23,7 +23,10 @@ with current evidence. Don't redesign the categories or columns unless the user 
    4. Lab-reported numbers, marked as vendor.
 
    Aggregator and blog sites disagree with each other and with the primary sources, so use them only to *discover* that something new exists.
-3. **Subscription economics, not API prices.** Within a flat-rate plan, tokens are free until a quota
+3. **Dispatch through Omnigent.** The router must tell agents to use Omnigent native sessions
+   (`sys_session_create` / `sys_session_send`) for Claude, Codex and Antigravity cells, with terminal commands only as
+   a fallback outside Omnigent. Keep that section accurate on every refresh.
+4. **Subscription economics, not API prices.** Within a flat-rate plan, tokens are free until a quota
    window runs out. Optimize quality per unit of quota burn, and balance across the four pools:
    - Claude Pro
    - ChatGPT Plus
@@ -31,12 +34,12 @@ with current evidence. Don't redesign the categories or columns unless the user 
    - the Google Antigravity Claude meter
 
    API price × tokens per task (the "cost proxy") is the best available stand-in for burn *within* a pool. Codex's published per-model message ranges trump it for the Plus pool.
-4. **Reachability first.** A tuple only goes in a cell if the user's plans can reach it, either inside the
+5. **Reachability first.** A tuple only goes in a cell if the user's plans can reach it, either inside the
    plan or via paid credits (marked †, SOTA only by default). Verify against official plan pages and the
    local CLIs, not memory.
-5. **Keep `personal-overrides.md` intact.** Never delete or reword the user's entries. If one names a
+6. **Keep `personal-overrides.md` intact.** Never delete or reword the user's entries. If one names a
    retired model or a tuple the new data contradicts, flag it to the user and suggest an update.
-6. **Record uncertainty.** When sources conflict or a category has no fresh benchmark, say so in
+7. **Record uncertainty.** When sources conflict or a category has no fresh benchmark, say so in
    `categories.md` (confidence line) and in `sources.md` (conflicts). Don't invent numbers.
 
 ## Procedure
@@ -44,6 +47,11 @@ with current evidence. Don't redesign the categories or columns unless the user 
 ### 1. Inventory the current state
 - Read `MR/SKILL.md`, `MR/references/categories.md`, `MR/data/tuples.csv`, `MR/references/personal-overrides.md`,
   and `CHANGELOG.md`. Note the old snapshot date.
+- **Omnigent first.** The user runs agents in Omnigent. Call `sys_agent_list` and record the
+  name, agent_id and `available_on_host` for `claude-native-ui`, `codex-native-ui`, `antigravity-native-ui`
+  and the built-in orchestrators (`polly`, `debby`), plus any new native agent, e.g. a newly configured harness.
+  Call `sys_list_models` too. Update the "How to dispatch: Omnigent first" section of `MR/SKILL.md` if ids,
+  agent names or argument conventions changed (e.g. Antigravity takes the effort inside the model id).
 - Run the local CLIs. These are ground truth for what is selectable:
   - `claude --version`; `claude --help | grep -E -- '--model|--effort'`
   - `codex --version`; `codex exec --help` (model and effort flags)
@@ -119,8 +127,11 @@ matter, then:
   that SKILL.md and categories.md list the same 30 categories.
 - Spot-check reachability: every `AG` tuple must appear in `agy models`. Every `CX` model must be listed on
   learn.chatgpt.com/codex/models for Plus. No `CC` non-† cell may use a credits-only model.
-- Do a quick live smoke test of 1-2 changed tuples per CLI with a trivial prompt (e.g. "reply OK") and stop
-  if a model id is rejected. **Ask the user first if the test would use paid credits.**
+- Do a quick live smoke test of 1-2 changed tuples per surface with a trivial prompt (e.g. "reply OK"), and stop
+  if a model id is rejected. **In Omnigent, test the way agents will dispatch:**
+  `sys_session_create(agent_id, model, reasoning_effort)` then `sys_session_send`. Confirm that the
+  `sys_session_get_info` model and effort match, then `sys_session_close` the test sessions. Use the CLIs only
+  outside Omnigent. **Ask the user first if the test would use paid credits.**
 - Review `personal-overrides.md` against the new data and list any conflicts for the user.
 
 ### 7. Publish
