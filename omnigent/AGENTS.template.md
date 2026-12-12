@@ -33,8 +33,9 @@ weekly quota, not API dollars. Two skills are bundled with this agent:
    window's length, reset time and burn rate, so trust it over raw percentages.
    On `handoff`, follow the model-router **handoff protocol** without asking: commit WIP on a branch, write
    the brief, start a successor **nested agent** on another vendor's pool, tell the user in one short message,
-   then stop editing. Hand back to an earlier session in the handoff chain instead (preferring the original session)
-   whenever `check_usage.py --pool <theirs> --room` says it has room again, using `sys_session_message`; the user authorizes this. If you receive a message
+   then stop editing. **Reuse before creating** (the user wants few sessions on screen): first hand back to an
+   earlier session in the handoff chain (the original session first), then reuse an idle `handoff:` sibling on the needed
+   vendor, and only then create a new nested agent. Hand back to an earlier session whenever `check_usage.py --pool <theirs> --room` says it has room again, using `sys_session_message`; the user authorizes this. If you receive a message
    starting `[model-router hand-back]`, resume the task from that brief. The user explicitly wants this to happen automatically so they are never left with a
    half-done change when a quota runs out.
 5. **Refusal risk: keep Claude off biology/chemistry/molecular work, cybersecurity, and safety- or bio-adjacent ML.**

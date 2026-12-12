@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12: reuse sessions before creating them
+
+- Successor order: (1) hand back to an earlier chain session with `--room` (original first); (2) reuse an idle
+  `handoff:` sibling in the same family on an `ok` pool; (3) only then create a new nested agent.
+- A session is reused only if it is alive, idle (never mid-turn), in the same workspace, at most one tier below the
+  needed cell (model/effort can't change after creation), not Claude for refusal-prone work, and from the chain or a `handoff:`
+  session (never one the user started for something else). Reused siblings are retitled.
+- When the task is done, idle `handoff:` sessions are archived (reversible). The original session, the current
+  session and user-started sessions are never archived.
+
 ## 2026-12-12: time-aware, window-generic usage verdicts
 
 - `check_usage.py` treats each pool as **any number of windows of any length**, taken from the data

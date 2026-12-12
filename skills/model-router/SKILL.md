@@ -232,18 +232,29 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
    questions and decisions; how to verify (commands); the routing cell you were executing and why; and the
    **handoff chain** (see below) with yourself appended. Save it to
    `$(git rev-parse --git-dir)/model-router-handoff.md` (untracked) as well.
-4. **Hand back if you can, otherwise pick a new successor.** Run `check_usage.py` (all pools), then take the
-   first option that works:
+4. **Reuse a session before creating one.** The user wants as few sessions on screen as possible. Run
+   `check_usage.py` (all pools), then take the first option that works:
    1. **Hand back to an earlier session in the chain.** Try the **original session first** (the user's main
-      conversation), then the other earlier sessions, most recent first. One qualifies when:
-      - its pool has room: `check_usage.py --pool <theirs> --room` exits 0. That means every window is `ok`, the
-        shortest window is ≤ 50% used and none is ≥ 85%; the margin stops sessions bouncing back and forth.
-      - `sys_session_get_info(session_id)` shows it not archived, with `runner_online: true`;
-      - for refusal-prone work, it is not a Claude session.
+      conversation), then the other earlier sessions, most recent first. One qualifies when
+      `check_usage.py --pool <theirs> --room` exits 0 (every window `ok`, the shortest ≤ 50% used, none ≥ 85%; the
+      margin stops sessions bouncing back and forth) and it passes the checks below.
+   2. **Reuse another sibling on the vendor you need.** Find the family's other members (below) whose titles start with
+      `handoff:`, are on a pool that is `ok`, and pass the checks below. If several qualify, prefer the one whose
+      tuple is closest to the successor you would pick from the table.
+   3. **Only then create a new nested agent**: the `↳` fallback of the cell you were executing, if it is on
+      another pool; otherwise this table, matching the tier you were running at. Pick the first entry whose pool is `ok`:
 
-      It already holds the history of the task, so a hand-back beats a fresh session.
-   2. **A new successor**: the `↳` fallback of the cell you were executing, if it is on another pool;
-      otherwise this table, matching the tier you were running at. Pick the first entry whose pool is `ok`:
+   **Checks for reusing a session** (all must hold; `sys_session_get_info(session_id)`):
+   - not archived, `runner_online: true`, and `status` is not `running`. Never interrupt a session in the middle of a turn.
+   - same `workspace` as yours.
+   - strong enough: its `model`/`reasoning_effort` is at most one tier below the cell you were executing (tiers in
+     `references/tuples.md`). A session's model and effort can't be changed after creation.
+   - not a Claude session if the work is refusal-prone.
+   - **Never reuse a sibling the user started for something else**: only the chain's sessions and `handoff:` sessions.
+
+   **Finding the family:** nested agents form one flat family. Start with the sessions in your brief's chain.
+   Then `sys_session_list(project=<your project_name>)` and keep the rows whose `sys_session_get_info` `family`
+   matches yours, or whose `created_by_session_id` is a session already in the family.
 
    | Running out | 1st choice | 2nd | 3rd |
    |---|---|---|---|
@@ -256,8 +267,10 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
    If every pool is at `handoff`, don't switch: commit WIP, write the brief, and tell the user when the
    earliest pool resets (`resets` column). Never move to paid credits (†) without asking.
 5. **Do the transfer.**
-   - **Hand-back:** `sys_session_message(session_id=<that session>, message="[model-router hand-back] " + brief)`.
-     The user authorized this in their instructions. If the call fails, fall through to a new successor.
+   - **Hand-back or reuse:** `sys_session_message(session_id=<that session>, message="[model-router hand-back] " + brief)`.
+     The user authorized this in their instructions. When reusing a `handoff:` sibling, also retitle it with
+     `sys_session_update(session_id, title="handoff: <task> (from <pool>)")` so the sidebar shows where the
+     work is. Don't retitle the original session. If the message fails, try the next option.
    - **New successor:** create a nested agent in the same workspace, so the user can talk to it directly:
      `sys_session_create(agent_id=<routed agent for that surface>, model=…, reasoning_effort=…,
      placement="same_host", title="handoff: <task> (from <pool>)", message=<the brief + "continue from here;
@@ -282,6 +295,10 @@ is missing. The first line is the original session.
 2. Run `check_usage.py --pool <yours>` to confirm you have room, then continue with the checklist.
 3. Restart the usage timer (`sys_timer_set(seconds=1200, repeat=true, …)`) and keep the chain in later briefs.
 4. Tell the user in one line that work is back in this session, so they know which session to talk to.
+
+**Cleanup when the task is done.** The session that finishes the task archives the family's idle `handoff:`
+sessions with `sys_session_update(session_id, archived=true)`, which is reversible, and says so in one line. It never archives
+the original session, itself, or any session the user started. This keeps the sidebar to the sessions that matter.
 
 Children you started keep running on their own pools. Before you hand off, check whether any of them
 are on the exhausted pool; let them finish their current step and say so in the brief.
