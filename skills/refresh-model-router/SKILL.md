@@ -1,12 +1,13 @@
 ---
 name: refresh-model-router
-description: Re-run the research behind the model-router skill and update it. Use when a new model, model version or effort level ships; when a subscription plan, quota or included feature changes; when the model-router snapshot is more than ~6 weeks old; or when the user asks to refresh, update or re-benchmark the model routing table. Covers gathering Artificial Analysis and Epoch AI data per (model, version, effort) tuple, re-checking what Claude Pro / ChatGPT Plus / Google AI Pro include, re-deciding all 30 categories × Cheap/Default/Smart/SOTA cells, validating, and publishing.
+description: Re-run the research behind the model-router skill and update it. Use when a new model, model version or effort level ships; when a subscription plan, quota or included feature changes; when the model-router snapshot is more than ~6 weeks old; or when the user asks to refresh, update or re-benchmark the model routing table. Covers gathering Artificial Analysis and Epoch AI data per (model, version, effort) tuple, re-checking what Claude Pro / ChatGPT Plus / Google AI Pro include, re-deciding all 30 categories × Cheap/Default/Smart/SOTA cells and the fine-grained core-domain ladders (coding, ML research, literature, paper writing), keeping the usage watchdog working, validating, reinstalling the Omnigent agents, and publishing.
 ---
 
 # Refresh the model router
 
-This skill updates `skills/model-router/` in this repo. The target is the same table, rebuilt
-with current evidence. Don't redesign the categories or columns unless the user asks.
+This skill updates `skills/model-router/` in this repo. The target is the same tables, rebuilt
+with current evidence. Don't redesign the categories, subcategories or columns unless the user asks.
+The repo lives at the path in the Omnigent agents' AGENTS.md (`.../skills/`); work in that checkout.
 
 **Paths:** `R` = the repo root (the folder containing `skills/`). `MR` = `R/skills/model-router`.
 `S` = `R/skills/refresh-model-router/scripts`. Put scratch files in a temp/scratchpad dir, never in the repo.
@@ -92,6 +93,12 @@ Fetch these pages and update `MR/references/subscriptions.md`. Use a web-fetch a
 4. **LMArena** (https://arena.ai/leaderboard): Text, WebDev, Vision, Search, Text-to-Image, Image Edit,
    Text-to-Video, Image-to-Video. Record the top 5 and the best plan-reachable entry.
 5. **Vendor pages** for new models: only fill gaps such as BrowseComp, long-context or vision charts, and mark them vendor.
+6. **For the core-domain ladders**, also collect, per tuple where available: AA-Omniscience (accuracy and
+   hallucination rate; it decides `lit.verify` and `lit.lookup`), LMArena Expert, Writing/Literature, Creative
+   Writing, Life/Physical/Social science, Hard Prompts and WebDev; Epoch WeirdML, PostTrainBench, FrontierSWE,
+   MirrorCode, GSO, DTBench, FrontierMath, CritPt; METR time horizons. Look for new literature-QA leaderboards
+   (SciArena was retired in Jul 2026; AstaBench didn't load) and ML-agent benchmarks (MLE-bench closed Apr 2026),
+   and add any that are current to the relevant subcategory's `evidence`.
 
 ### 4. Update the tuple data
 - Edit `MR/data/tuples.csv`, with one row per (surface, model, effort). If a tuple is reachable on two
@@ -119,12 +126,28 @@ matter, then:
 7. Update the evidence numbers, notes and confidence. Then sync the primary tuples into the `MR/SKILL.md` table.
    Keep the row order and ids. If a category is added or renamed, change both files and the validator still
    has to pass.
-8. Check the global rules in `MR/SKILL.md` ("best value", "Claude's edge / Gemini's edge", the Claude Code
+8. **Core-domain ladders** (`MR/data/domains.json`). For each subcategory with its own `ladder`, rebuild
+   the rungs from the same evidence, cheapest-adequate first: each rung must be a clear step up in quality on
+   that subcategory's benchmarks (or a big drop in burn at equal quality), the `||` fallback is the
+   best same-quality tuple from a **different pool**, and only the top rung may be paid (claude-fable).
+   Keep `floors` meaning "the cheapest rung that reliably handles routine / hard / frontier work"; move a floor only
+   when the evidence says a tuple got better or worse at that difficulty. Subcategories with `ladder_ref`
+   reuse another ladder, so check that the reference still makes sense. Then run
+   `python3 S/build_domains.py`, which regenerates `MR/references/domains/*.md` and the index in `MR/SKILL.md`
+   (Cheap = floor, Default = floor+1, Smart = floor+2, SOTA = top rung; Default and Smart never pay; routine SOTA never pays).
+   Never hand-edit the generated files.
+9. **Handoff table** in `MR/SKILL.md` ("Usage watchdog"): the successor for each pool should be the best
+   same-tier tuple on another pool. Update it if the tiers moved.
+10. Check the global rules in `MR/SKILL.md` ("best value", "Claude's edge / Gemini's edge", the Claude Code
    default effort) and rewrite any that the new data no longer supports.
 
 ### 6. Validate
-- `python3 S/validate_router.py` must print `OK`. It checks that every cell tuple exists in `tuples.csv` and
-  that SKILL.md and categories.md list the same 30 categories.
+- `python3 S/validate_router.py` must print `OK`. It checks that every cell tuple (general table, categories
+  and domain grids) exists in `tuples.csv`, that SKILL.md and categories.md list the same 30 categories, and
+  that the domain grids are up to date with `domains.json`.
+- Run `python3 MR/scripts/check_usage.py`. Every pool should report numbers (Claude only if the statusline tap
+  is installed). If a vendor changed its usage output (the `agy usage` columns, or the Codex `rate_limits` event in
+  rollout logs), fix the parser, and update the thresholds if the plans' windows changed.
 - Spot-check reachability: every `AG` tuple must appear in `agy models`. Every `CX` model must be listed on
   learn.chatgpt.com/codex/models for Plus. No `CC` non-† cell may use a credits-only model.
 - Do a quick live smoke test of 1-2 changed tuples per surface with a trivial prompt (e.g. "reply OK"), and stop
@@ -134,7 +157,14 @@ matter, then:
   outside Omnigent. **Ask the user first if the test would use paid credits.**
 - Review `personal-overrides.md` against the new data and list any conflicts for the user.
 
-### 7. Publish
+### 7. Reinstall in Omnigent
+The Omnigent agents (`claude-routed`, `codex-routed`, `antigravity-routed`) carry **copies** of the skills,
+so run `python3 R/omnigent/install.py` after any change under `skills/` or `omnigent/`. It re-adds the three
+agents in place. If Omnigent added a new native harness the user uses, add it to `AGENTS` in `install.py`. If
+Omnigent's built-in `*-native-ui` spec changed (terminals, spawn, os_env), mirror the change there. Then
+check with `sys_agent_list` that all three are listed and `available_on_host`.
+
+### 8. Publish
 - Update the snapshot date in `MR/SKILL.md` (the header line and the description), `tuples.md` (via the script),
   `categories.md` and `sources.md`.
 - Add a `CHANGELOG.md` entry covering new or retired tuples, every cell that changed (old → new, with a one-line
@@ -146,7 +176,7 @@ matter, then:
 
 - **One new model or version:** run steps 1-2 only for its provider and step 3 only for that model's tuples plus
   its direct competitors. Then do step 5 only for categories whose Evidence benchmarks it scores in the top 3
-  on, plus 6-7.
-- **Plan or quota change only:** do steps 2, 5 (reachability and Default/Cheap/fallback only), 6 and 7.
+  on, plus the domain ladders that use its family, then 6-8.
+- **Plan or quota change only:** do steps 2, 5 (reachability and Default/Cheap/fallback only, plus ladders and the handoff table), 6, 7 and 8.
 - **User adds personal experience:** append it to `personal-overrides.md` in the documented format with the
   date. Re-check whether it should change a table cell, and ask the user which they want: a table change or an override only.

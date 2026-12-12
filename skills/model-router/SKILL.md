@@ -1,6 +1,6 @@
 ---
 name: model-router
-description: Pick the best (surface, model, version, reasoning-effort) for a task when working with the user's Claude Pro, ChatGPT Plus and Google AI Pro subscriptions. Use it before delegating to a subagent or creating an Omnigent session on Claude, Codex or Antigravity, before choosing a model or effort level, when splitting work across agents, when a quota runs out, or when the user asks "which model should I use for X". It has 30 task categories × Cheap/Default/Smart/SOTA columns, built from Artificial Analysis and Epoch AI benchmarks (snapshot 2026-12-12).
+description: Pick the best (surface, model, version, reasoning-effort) for a task across the user's Claude Pro, ChatGPT Plus and Google AI Pro subscriptions, delegate it the right way in Omnigent (subagent vs nested agent), and watch quota so work hands off to another vendor before a limit hits. Use it before delegating or creating an Omnigent session, before choosing a model or effort, when splitting work across agents, at the start of any long task, when a usage check fires or a quota runs low, and when the user asks "which model should I use for X". Fine-grained Difficulty × Cheap/Default/Smart/SOTA grids for coding, ML research, literature and paper writing, plus 30 general categories; built from Artificial Analysis and Epoch AI benchmarks (snapshot 2026-12-12).
 ---
 
 # Model router
@@ -11,20 +11,28 @@ snapshot, or a major model has shipped since, tell the user and suggest running 
 
 ## How to route a task (do this every time)
 
-1. **Classify** the task into one of the 30 categories below. If it spans several, split it into
-   subtasks and route each one (e.g. "research then write" = #19 then #23).
-2. **Pick the column:**
-   - **Cheap**: bulk or parallel fan-out (≥5 workers), trivial or low-stakes tasks, drafts you will review anyway, and retries of mechanical steps.
+1. **Classify.** If the task is in one of the user's **core domains** (coding, ML research,
+   literature/research, paper writing), find its **subcategory** in the index below and open that
+   domain file: it has a Difficulty (routine / hard / frontier) × Cheap/Default/Smart/SOTA grid and
+   **overrides** the general table. Otherwise use one of the 30 general categories. If a task spans
+   several, split it and route each part (e.g. "find papers then write related work" = `lit.find`
+   then `paper.draft`).
+2. **Rate the difficulty** (core domains): *routine* = well-specified, familiar, easy to verify;
+   *hard* = multi-step, ambiguous or unfamiliar; *frontier* = novel/research-grade, long-horizon,
+   or you will publish/ship on it. When unsure, pick the harder level.
+3. **Pick the column:**
+   - **Cheap**: bulk or parallel fan-out (≥5 workers), low-stakes tasks, drafts you will review anyway, retries of mechanical steps, or a pool running low.
    - **Default**: everything else. This is the normal choice.
-   - **Smart**: a mistake is expensive, the task is ambiguous or novel, Default already failed once,
-     or the user says "be careful", "think hard" or "important".
+   - **Smart**: a mistake is expensive, Default already failed once, or the user says "be careful", "think hard" or "important".
    - **SOTA**: the user asks for the best, Smart failed, or the stakes are high. Check the cost guard first.
-3. **Check the user's personal overrides** in `references/personal-overrides.md`. Where an override
+   The user can also say how cost-efficient to be ("cheap mode", "don't care about quota"); that overrides the column choice.
+4. **Check the user's personal overrides** in `references/personal-overrides.md`. Where an override
    matches, it wins over the table.
-4. **Check pool health** (see "Quota pools"). If the primary tuple's pool is exhausted or near its
-   limit, use that column's fallback from `references/categories.md`.
-5. **Dispatch** via **Omnigent's native sessions** (see "How to dispatch"), not terminal commands. If you
-   are already running in the picked family, prefer your harness's built-in subagent for quick helpers.
+5. **Check pool health**: `python3 scripts/check_usage.py` (see "Usage watchdog"). If the picked
+   tuple's pool is at `warn` or worse, use the cell's `↳` fallback (domain grids) or the fallback in
+   `references/categories.md`.
+6. **Dispatch** with Omnigent's native mechanisms (see "How to dispatch"), not terminal commands:
+   a **subagent** if the user won't need to talk to it, a **nested agent** if they will.
 
 ## Notation
 
@@ -45,7 +53,22 @@ Sonnet 5.5@max (AA 55) while using ~1/35 of the output tokens.
 `A + B` means a **panel**: run both independently, then merge, diff or verify. **†** = costs real money
 (Fable on Claude Pro is billed to usage credits). `@-` = app feature with no effort setting.
 
-## The routing table
+## Core domains: fine-grained grids
+
+The user's main work. Each subcategory has a grid in its domain file and **wins over the general
+table**. Cells show `primary` ↳ `fallback` (same quality, different quota pool). If the output fails
+verification, move one rung up that subcategory's ladder (listed under each grid).
+
+<!-- domains:begin (generated by build_domains.py) -->
+| Domain | Subcategories (open the file for the Difficulty × Cheap/Default/Smart/SOTA grid) |
+|---|---|
+| [Coding](references/domains/coding.md) | `code.explore` codebase exploration & q&a, `code.small-change` small edits, one-file fixes, scripts & glue, `code.feature` feature implementation, `code.greenfield` new project / prototype from scratch, `code.refactor` refactors, migrations & ports, `code.debug` debugging & root cause, `code.perf` performance optimization, `code.review` code review / bug finding, `code.tests` test writing, `code.frontend` frontend, ui & web apps, `code.infra` terminal, devops, environments & ci, `code.data` sql, spark, dataframes & analysis code, `code.algorithms` algorithms & hard cs problems, `code.architecture` architecture & technical design, `code.orchestrate` orchestrating a multi-agent coding job |
+| [ML research](references/domains/ml-research.md) | `ml.design` experiment design & research planning, `ml.implement` implementing models, training & paper reproductions, `ml.debug-training` debugging training runs, `ml.eval` eval harnesses & benchmarking, `ml.analysis` results analysis, stats & interpretation, `ml.interp` interpretability research, `ml.theory` ml math, derivations & theory, `ml.infra` gpu / cluster / training infrastructure |
+| [Literature & research](references/domains/literature.md) | `lit.lookup` look up a specific paper, fact or citation, `lit.find` find relevant papers, `lit.read` deep-read & critique one paper, `lit.review` literature review & multi-paper synthesis, `lit.novelty` novelty / prior-art check, `lit.verify` verify citations & claims against sources, `lit.ideate` research ideation & hypotheses, `lit.web-report` general |
+| [Paper writing](references/domains/paper-writing.md) | `paper.outline` storyline, outline & framing, `paper.draft` drafting sections, `paper.edit` editing & polishing prose, `paper.abstract` title, abstract & short high-leverage text, `paper.latex` latex, tables, formatting & build errors, `paper.figures` figures & plots, `paper.math` math exposition, proofs & notation, `paper.review` simulated peer review & critique, `paper.rebuttal` rebuttals & revision plans |
+<!-- domains:end -->
+
+## General routing table (everything else)
 
 | # | Category | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|---|
@@ -126,15 +149,73 @@ There are four independent pools. Spreading work across them is the biggest thro
 
 | Pool | Holds | Check usage | Typical role |
 |---|---|---|---|
-| Claude Pro | Opus/Sonnet/Haiku 5.5 in Claude Code and the app | `/usage` in Claude Code | code craft, refactors, frontend, writing |
-| ChatGPT Plus | Codex (Astra/Sol/Terra/Luna) and the ChatGPT app | Codex app / TUI status | reasoning, debugging, planning, math, bulk |
-| Google AI Pro, Gemini meter | Neon/Carbon/Hydrogen in Antigravity and the Gemini app | `agy usage` | terminal, long context, docs, office, research |
-| Google AI Pro, Claude meter | Opus/Sonnet 5.5 (≤ high) **inside Antigravity** | `agy usage` | **overflow for Claude** when Claude Pro runs dry |
+| Claude Pro (`claude`) | Opus/Sonnet/Haiku 5.5 in Claude Code and the app | `check_usage.py` (needs the statusline tap) or `/usage` | code craft, refactors, frontend, writing |
+| ChatGPT Plus (`codex`) | Codex (Astra/Sol/Terra/Luna) and the ChatGPT app | `check_usage.py` (Codex logs) | reasoning, debugging, planning, math, bulk |
+| Google AI Pro, Gemini meter (`gemini`) | Neon/Carbon/Hydrogen in Antigravity and the Gemini app | `check_usage.py` (`agy usage`) | terminal, long context, docs, office, research |
+| Google AI Pro, Claude meter (`ag-claude`) | Opus/Sonnet 5.5 (≤ high) **inside Antigravity** | `check_usage.py` (`agy usage`) | **overflow for Claude** when Claude Pro runs dry |
 
 - Before a large fan-out (≥5 workers or >1 hour of work), check the pools and spread workers across
   them. Same-tier substitutes are listed in `references/tuples.md` (tiers S/A/B/C/D).
-- When a pool reaches about 80% of its 5h window, send new Default/Cheap work to the fallbacks and keep the
+- When a pool is at `warn` (5h ≥ 75% or weekly ≥ 85%), send new Default/Cheap work to the fallbacks and keep the
   remaining headroom for Smart/SOTA work that needs that pool.
+
+## Usage watchdog and vendor handoff (automatic)
+
+The user wants to run continuously. **Never let a session hit a hard limit mid-change.** Hand the
+work to another vendor *before* the limit, automatically, and tell the user what you did.
+
+**Check usage** with `python3 scripts/check_usage.py` (this skill's folder; read-only). It prints each pool's
+5h and weekly use and a verdict: `ok`, `warn` (5h ≥ 75% or weekly ≥ 85%), `handoff` (5h ≥ 90% or
+weekly ≥ 95%) or `unknown`. `--pool codex` prints one line and exits 0 / 10 / 20 for ok / warn-or-unknown / handoff;
+`--json` gives everything. Your own pool: Claude Code session → `claude`; Codex → `codex`;
+Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
+
+**When to check:**
+1. At the start of any task likely to take over ~15 minutes, or before a fan-out: check all pools.
+2. Then set a repeating Omnigent timer: `sys_timer_set(seconds=1200, repeat=true, note="model-router usage check")`.
+   On each firing, finish the current atomic step, then run `check_usage.py --pool <yours>`. Cancel the timer
+   (`sys_timer_cancel`) when the task is done.
+3. After each finished subtask or commit, and whenever the harness shows a rate-limit or "approaching limit" warning.
+
+**What to do:**
+- `ok`: carry on.
+- `warn`: send new delegated work to other pools; finish your current subtask; check again after it.
+- `handoff`: start the handoff now, at the next safe point (never mid-edit).
+- `unknown` (usually `claude` without the statusline tap): treat as `warn` for long tasks. Mention once
+  that installing `scripts/claude_statusline_tap.py` as Claude Code's statusLine makes the check exact.
+  Never install it yourself without the user's OK.
+
+**Handoff protocol** (do all steps, then stop working in this session):
+1. **Safe point.** Finish or revert the half-done edit so the tree builds; don't start anything new.
+2. **Commit WIP.** If you are on the default branch, first `git switch -c handoff/<short-task>`. Then
+   `git add -A && git commit -m "WIP(handoff): <state>"`. Don't push unless the task already involved
+   pushing. Never commit secrets.
+3. **Write the brief.** Goal; what is done (with commit hashes); what is next, as a checklist; open
+   questions and decisions; how to verify (commands); the routing cell you were executing and why.
+   Save it to `$(git rev-parse --git-dir)/model-router-handoff.md` (untracked) as well.
+4. **Pick the successor**, the first entry whose pool `check_usage.py` reports as `ok`:
+   - the `↳` fallback of the cell you were executing, if it is on another pool;
+   - otherwise this table, matching the tier you were running at:
+
+   | Running out | 1st choice | 2nd | 3rd |
+   |---|---|---|---|
+   | `claude` (CC Opus/Sonnet) | `AG claude-opus-5-5@high` (same family, ag-claude meter) | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
+   | `codex` (CX Astra/Sol) | `CC claude-opus-5-5@xhigh` | `AG gemini-4-neon@high` | `AG claude-opus-5-5@high` |
+   | `gemini` (AG Neon/Carbon/Hydrogen) | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh` | `AG claude-opus-5-5@high` |
+   | `ag-claude` (AG Opus/Sonnet) | `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
+
+   If every pool is at `handoff`, don't switch: commit WIP, write the brief, and tell the user when the
+   earliest pool resets (`resets` column). Never move to paid credits (†) without asking.
+5. **Launch it as a nested agent** in the same workspace, so the user can talk to it directly:
+   `sys_session_create(agent_id=<routed agent for that surface>, model=…, reasoning_effort=…,
+   placement="same_host", title="handoff: <task> (from <pool>)", message=<the brief + "continue from here;
+   run the model-router usage watchdog">)`. Use the `*-routed` agents (see "Surface → Omnigent agent") so the
+   successor also has this skill and watchdog. Don't create a separate worktree: it continues on the same branch.
+6. **Tell the user** in one short message: which pool ran low (numbers), the successor's title and tuple, the
+   branch and WIP commit. Then **stop editing** in this session so the two never touch the same files.
+
+Children you started keep running on their own pools. Before you hand off, check whether any of them
+are on the exhausted pool; let them finish their current step and say so in the brief.
 
 ## How to dispatch: Omnigent first
 
@@ -144,20 +225,34 @@ shell out to `claude -p`, `codex exec` or `agy -p`.** Native sessions appear in 
 can be watched and steered, report cost through `sys_session_get_info`, and run in parallel. A shell call
 does none of that. Use the terminal commands below only when the Omnigent tools are absent.
 
-### Which mechanism
+### Subagent or nested agent?
 
-| Situation | Use |
-|---|---|
-| Quick in-context helper in **your own** family and harness (scoped read, short exploration, <~5 min) | Your harness's built-in subagent tool (Claude Code's Agent/Task tool with a `model` such as `haiku`, `sonnet` or `opus`). Omnigent's own guidance prefers this for light helpers. |
-| Any cell on another surface (`CX` ↔ `CC` ↔ `AG`), a different model or effort than yours, or work that should be visible or durable | `sys_session_create` (agent + `model` + `reasoning_effort`), then `sys_session_send` |
-| Long or independent work the user may want to drive themselves | `sys_session_create` with `placement="same_host"`, plus `workspace` and `git.branch_name` for an isolated worktree when several coders edit one repo |
-| A two-family panel cell (`A + B`) | Two child sessions, each sent its prompt **in the same response** (parallel `sys_session_send` calls), then merge. For Claude + GPT debate-style panels (#13 architecture, #26 brainstorm) you can also launch the built-in **`debby`** agent. |
-| A large coding task that needs delegation plus an independent review (#1 with #4, #7) | The built-in **`polly`** agent (a cross-harness coding orchestrator with a reviewer). Still pass it the tuples from this table. |
+**Decide by one question: will the user need to talk to it while it works?**
+
+| | **Subagent** (the user won't interact) | **Nested agent** (the user will interact) |
+|---|---|---|
+| Use for | well-specified work whose result comes back to you: exploration, a scoped implementation, a review, a panel member, bulk work | parallel work the user may steer or chat with alongside this session: a long side-project, an exploratory branch, a design discussion, a **vendor handoff successor** |
+| Same family and harness as you, short (<~5 min) | your harness's built-in subagent (Claude Code's Agent tool with `model` haiku/sonnet/opus) | n/a |
+| Any surface, model or effort | `sys_session_create(agent_id, model, reasoning_effort, title)` (default `placement="child"`), then `sys_session_send(session_id, args)`. Results come to your inbox; on the "[System: sub-agent … finished]" notice call `sys_read_inbox`. | `sys_session_create(..., placement="same_host", title, message=<first task>)`. It is grouped under this session as a **nested agent** and shows in the user's session list. It does **not** report back: read it with `sys_session_get_history`, and send further work with `sys_session_message`. |
+| Isolation | add `workspace` + `git.branch_name` (with `placement="host"`) when several coders edit one repo | same workspace by default; give it its own branch if both will edit code |
+
+The user has authorized, in these instructions, `sys_session_message` to nested agents that this session
+created. Don't message other sessions unprompted.
+
+Other mechanisms:
+- **Panels** (`A + B` cells): two subagents sent in the **same response**, then merge. For Claude + GPT
+  debate-style panels (architecture, brainstorming, `lit.ideate`) you can also launch the built-in `debby` agent.
+- **Big coding jobs** needing delegation plus an independent reviewer (`code.orchestrate`, frontier `code.feature`): the
+  built-in `polly` agent. Still pass it the tuples from this skill.
 
 ### Surface → Omnigent agent and arguments
 
 Look agents up by **name** with `sys_agent_list` (ids below were current on 2026-12-12). Skip any entry with
 `available_on_host: false`.
+
+Plain workers (subagents) use the built-in agents. Nested agents and handoff successors use the
+user's **routed agents** (`claude-routed`, `codex-routed`, `antigravity-routed`): the same harnesses with
+this skill, the watchdog and these instructions built in. If `sys_agent_list` doesn't show them, use the built-ins.
 
 | Cell | Agent name (id) | `model` | `reasoning_effort` |
 |---|---|---|---|
@@ -171,6 +266,10 @@ sys_session_create(agent_id=<codex-native-ui>, model="gpt-6.3-astra", reasoning_
                    title="impl: <short task>")            -> conversation_id
 sys_session_send(session_id=<conversation_id>, args="<self-contained task + acceptance criteria>")
 # The result arrives in the inbox: on the "[System: sub-agent ... finished]" notice, call sys_read_inbox.
+
+# Nested agent the user will talk to (or a handoff successor): independent, same workspace
+sys_session_create(agent_id=<codex-routed>, model="gpt-6.3-astra", reasoning_effort="high",
+                   placement="same_host", title="handoff: auth refactor (from claude)", message="<brief>")
 
 # AG gemini-4-neon@xhigh: the effort is in the model id; leave reasoning_effort unset
 sys_session_create(agent_id=<antigravity-native-ui>, model="gemini-4-neon-xhigh", title="long-doc synthesis")
@@ -205,17 +304,18 @@ agy --model claude-opus-5-5-high -p "TASK"         # Claude via the separate AG 
 agy --model gemini-4-hydrogen-medium --json-schema schema.json --output-format json -p "TASK"
 ```
 
-Quota meters still come from the tools themselves: `agy usage` (a read-only shell call is fine in Omnigent),
-`/usage` in Claude Code, and Codex's status display.
+Quota: run `scripts/check_usage.py` (a read-only shell call, fine inside Omnigent too).
 
 For human-only surfaces (`CG`, `GA`, `FL`, `CA`), don't try to automate them. Give the user a ready-to-paste
 prompt plus the exact app, mode and model to pick, e.g. "ChatGPT → Images" or "Gemini app → Deep Research".
 
 ## Files
 
+- `references/domains/*.md`: fine-grained grids for coding, ML research, literature, paper writing (generated from `data/domains.json`)
 - `references/categories.md`: per-category scope, evidence, primary and fallback per column, confidence
 - `references/tuples.md`: every tuple with AA score, tokens per task, cost proxy, tier, pool and quota notes (generated)
 - `references/subscriptions.md`: what each plan includes, surfaces, limits, and what's *not* included
 - `references/personal-overrides.md`: the user's own experience, which **wins over the table**
 - `references/sources.md`: where each number came from, with dates and known conflicts
-- `data/tuples.csv`: source of truth for `tuples.md`; `data/epoch-eci-*.csv`: raw Epoch snapshot
+- `scripts/check_usage.py`: quota check per pool; `scripts/claude_statusline_tap.py`: optional Claude Code statusLine that feeds it
+- `data/tuples.csv`: source of truth for `tuples.md`; `data/domains.json`: source of truth for the domain grids; `data/epoch-eci-*.csv`: raw Epoch snapshot

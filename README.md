@@ -5,8 +5,8 @@ ChatGPT Plus + Google AI Pro** setup.
 
 | Skill | What it does |
 |---|---|
-| [`skills/model-router`](skills/model-router/SKILL.md) | 30 task categories × **Cheap / Default / Smart / SOTA** columns. Each cell is a specific `surface model@effort` tuple with a fallback in another quota pool, plus quota-pool balancing, a cost guard, and dispatch instructions: **Omnigent native sessions first** (`claude-native-ui` / `codex-native-ui` / `antigravity-native-ui`, plus `polly` and `debby`), with terminal commands as a fallback. |
-| [`skills/refresh-model-router`](skills/refresh-model-router/SKILL.md) | The procedure (and scripts) to redo the research when new models or plan changes land: gather per-effort Artificial Analysis and Epoch AI data, re-check plans, re-decide every cell, validate, publish. |
+| [`skills/model-router`](skills/model-router/SKILL.md) | **Fine-grained grids for the core domains** (40 subcategories across coding, ML research, literature and paper writing, each **Difficulty (routine/hard/frontier) × Cheap / Default / Smart / SOTA**), plus 30 general task categories × the same four columns. Each cell is a specific `surface model@effort` tuple with a fallback in another quota pool, plus quota-pool balancing, a cost guard, and dispatch instructions: **Omnigent native sessions first** (`claude-native-ui` / `codex-native-ui` / `antigravity-native-ui`, plus `polly` and `debby`), with terminal commands as a fallback. Says when to use a **subagent** (the user won't interact) and when a **nested agent** (the user will). Includes a **usage watchdog** (`scripts/check_usage.py`) and an automatic **vendor handoff** before a quota runs out. |
+| [`skills/refresh-model-router`](skills/refresh-model-router/SKILL.md) | The procedure (and scripts) to redo the research when new models or plan changes land: gather per-effort Artificial Analysis and Epoch AI data, re-check plans, re-decide every cell and domain ladder, validate, reinstall in Omnigent, publish. |
 
 **Snapshot: 2026-12-12.** The main sources are the Artificial Analysis Intelligence Index v5.0.2 (scored per effort level),
 Epoch AI (ECI plus per-variant benchmark CSVs) and LMArena, plus official plan pages. See
@@ -25,21 +25,38 @@ Epoch AI (ECI plus per-variant benchmark CSVs) and LMArena, plus official plan p
 - **Personal experience wins.** [`personal-overrides.md`](skills/model-router/references/personal-overrides.md)
   overrides the benchmark-derived table, and refreshes preserve it.
 
-## Install
+## Install (Omnigent only)
 
-Symlink (or copy) the skill folders into each agent's skills directory:
+The skills are installed into **Omnigent only**, never into `~/.claude`, `~/.codex`, `~/.gemini` or
+`~/.agents`, so standalone Claude Code, Codex and Antigravity are unaffected:
 
 ```bash
-for d in ~/.claude/skills ~/.codex/skills; do
-  ln -s "$PWD/skills/model-router" "$d/model-router"
-  ln -s "$PWD/skills/refresh-model-router" "$d/refresh-model-router"
-done
+python3 omnigent/install.py --default claude-routed
 ```
+
+This registers three Omnigent agents: `claude-routed`, `codex-routed` and `antigravity-routed`. Each one is the
+matching built-in `*-native-ui` agent (same harness, terminals and spawning) plus:
+
+- an always-on `AGENTS.md` ([template](omnigent/AGENTS.template.md)) telling it to route tasks, delegate with
+  Omnigent's native tools, choose subagent vs nested agent, watch usage, and hand off to another vendor automatically;
+- both skills, bundled, so they can be invoked inside the session.
+
+`--default` makes `claude-routed` the agent a fresh New Chat starts on (`default_agent_name` in
+`~/.omnigent/config.yaml`; the old file is backed up and the change takes effect after the Omnigent server restarts).
+If the picker remembers an earlier choice, pick a `*-routed` agent once. **Re-run the installer after changing
+anything under `skills/`**, because the agents carry copies.
+
+Optional: for exact Claude Pro usage numbers, set Claude Code's statusLine to
+`python3 <repo>/skills/model-router/scripts/claude_statusline_tap.py`. It caches the 5h/weekly rate limits
+for `check_usage.py`. Without it the Claude pool reads `unknown` and agents fall back to conservative handoffs.
 
 ## Maintenance
 
 ```bash
 python3 skills/refresh-model-router/scripts/score_tuples.py      # regenerate references/tuples.md from data/tuples.csv
-python3 skills/refresh-model-router/scripts/validate_router.py   # every table cell must be a known tuple
+python3 skills/refresh-model-router/scripts/build_domains.py     # regenerate domain grids from data/domains.json
+python3 skills/refresh-model-router/scripts/validate_router.py   # every cell is a known tuple; grids up to date
+python3 skills/model-router/scripts/check_usage.py               # quota per pool (ok / warn / handoff)
+python3 omnigent/install.py                                      # re-install the Omnigent agents
 python3 -I skills/refresh-model-router/scripts/epoch_rank.py /tmp/epoch --since 2026-06-01   # pull and rank Epoch data
 ```

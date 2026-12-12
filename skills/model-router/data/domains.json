@@ -1,0 +1,617 @@
+{
+  "_doc": "Source of truth for the fine-grained core-domain grids. Each subcategory has a LADDER of rungs ordered from cheapest-adequate to best. A rung is 'PRIMARY || FALLBACK' (fallback = same quality, different quota pool where possible; ' + ' joins a panel). floors = [routine, hard, frontier] = index of the Cheap rung at that difficulty. Cells: Cheap = ladder[floor], Default = ladder[floor+1], Smart = ladder[floor+2] capped at the highest rung without a paid (claude-fable) primary, SOTA = last rung (routine: highest rung without paid credits). 'ladder_ref' reuses another subcategory's ladder. Regenerate the markdown with refresh-model-router/scripts/build_domains.py.",
+  "difficulty": {
+    "routine": "Well-specified, familiar pattern, small scope, easy to verify; a mistake costs minutes.",
+    "hard": "Multi-step, ambiguous or unfamiliar (new codebase, new subfield), needs judgment; a mistake costs hours or misleads you.",
+    "frontier": "Novel or research-grade: no known recipe, long-horizon, subtle correctness, or results you will publish/ship on; a mistake costs days or credibility."
+  },
+  "domains": [
+    {
+      "id": "coding",
+      "title": "Coding",
+      "intro": "Software engineering on personal projects. Agentic-coding evidence: FrontierCode-AA 2.0 and Terminal-Bench 4.1 (AA), FrontierSWE, MirrorCode and GSO (Epoch), LMArena WebDev, METR time horizons (Opus 5.5 ~39h, GPT-6 Astra ~40h at 50%).",
+      "subs": [
+        {
+          "id": "code.explore", "name": "Codebase exploration & Q&A (read-only)",
+          "examples": ["where is X configured / what calls Y", "map an unfamiliar service before changing it", "trace a subtle data flow across processes and repos"],
+          "evidence": "No exploration benchmark; AA intelligence per token (Astra/Sol need 5-20x fewer tokens than Claude/Gemini at equal score). Run Codex read-only.",
+          "confidence": "medium",
+          "floors": [0, 1, 3],
+          "ladder": [
+            "CC claude-haiku-5-5@medium || AG gemini-4-hydrogen@low",
+            "AG gemini-4-hydrogen@medium || CX gpt-6.1-terra@medium",
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CX gpt-6.3-astra@medium || AG gemini-4-neon@medium",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@high",
+            "CX gpt-6.3-astra@xhigh || CC claude-opus-5-5@xhigh",
+            "CC claude-fable-5-2@high || CX gpt-6.3-astra@xhigh"
+          ]
+        },
+        {
+          "id": "code.small-change", "name": "Small edits, one-file fixes, scripts & glue",
+          "examples": ["rename, small bugfix, add a flag", "a one-off data-munging or automation script", "a tricky one-file change with edge cases (parsers, concurrency)"],
+          "evidence": "Same signals as code.feature, shifted one rung cheaper: small, verifiable tasks saturate cheaper tuples.",
+          "confidence": "medium",
+          "ladder_ref": "code.feature",
+          "floors": [0, 1, 3]
+        },
+        {
+          "id": "code.feature", "name": "Feature implementation (multi-file)",
+          "examples": ["add an endpoint + UI + tests following existing patterns", "a feature touching unfamiliar modules or a new library", "a feature with tricky invariants (sync, caching, money, permissions)"],
+          "evidence": "FrontierCode: Fable 48.8, Astra 48.1, Opus 46.9, Sol 44.4, Neon 44.4, Sonnet 41.9. FrontierSWE: Fable .699, GPT-6 Astra .655, Neon .624, Opus .623, Sonnet .619. TB4.1 Sonnet 65.2. MirrorCode: Claude #1-4.",
+          "confidence": "high",
+          "floors": [1, 3, 5],
+          "ladder": [
+            "CX gpt-6.1-terra@high || CC claude-haiku-5-5@xhigh",
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CC claude-sonnet-5-5@high || CX gpt-6.2-sol@high",
+            "CX gpt-6.3-astra@medium || AG gemini-4-neon@high",
+            "CC claude-sonnet-5-5@xhigh || CX gpt-6.3-astra@high",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@xhigh",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh",
+            "CX gpt-6.3-astra@xhigh || CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@xhigh || CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "code.greenfield", "name": "New project / prototype from scratch",
+          "examples": ["scaffold a CLI or small web app", "a prototype with several components and a data model", "a new system whose architecture you are inventing as you go"],
+          "evidence": "As code.feature; greenfield rewards design judgment more than codebase fidelity, so it starts one rung higher than small changes.",
+          "confidence": "medium",
+          "ladder_ref": "code.feature",
+          "floors": [1, 3, 5]
+        },
+        {
+          "id": "code.refactor", "name": "Refactors, migrations & ports",
+          "examples": ["rename/move modules with tests as a safety net", "framework or major-version migration", "port a codebase to another language while preserving behaviour exactly"],
+          "evidence": "MirrorCode (re-implement to match behaviour): Fable .989, Sonnet .978, Opus .956 vs best GPT .767. Strongest Claude signal in the data.",
+          "confidence": "high",
+          "floors": [0, 2, 4],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CC claude-sonnet-5-5@medium || CX gpt-6.2-sol@high",
+            "CC claude-sonnet-5-5@high || AG claude-sonnet-5-5@high",
+            "CC claude-sonnet-5-5@xhigh || CX gpt-6.3-astra@high",
+            "CC claude-opus-5-5@high || AG claude-opus-5-5@high",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh",
+            "CC claude-opus-5-5@max || CX gpt-6.3-astra@max",
+            "CC claude-fable-5-2@max || CC claude-opus-5-5@max"
+          ]
+        },
+        {
+          "id": "code.debug", "name": "Debugging & root cause",
+          "examples": ["a failing test with a clear stack trace", "an intermittent bug across services", "heisenbugs, races, miscompiles, numerical drift"],
+          "evidence": "Reasoning + terminal: AA (Astra@max 64 at 45k tokens), TB4.1 (Neon 65.2, Astra 63.6), FrontierSWE (Fable leads).",
+          "confidence": "medium",
+          "floors": [0, 2, 4],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.3-astra@medium || CC claude-sonnet-5-5@xhigh",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@high",
+            "CC claude-opus-5-5@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@max || CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@max || CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "code.perf", "name": "Performance optimization",
+          "examples": ["obvious hot loop / N+1 query", "profile-driven optimization across modules", "kernel-level / algorithmic speedups"],
+          "evidence": "GSO-Bench (older models): Fable 5.1 .882, GPT-6 Astra .794, GPT-5.6 Sol .765, Opus 4.8 .471: GPT and Fable lines lead.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.3-astra@medium || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@xhigh || CC claude-opus-5-5@xhigh",
+            "CX gpt-6.3-astra@max || AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@xhigh || CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "code.review", "name": "Code review / bug finding",
+          "examples": ["review a small PR", "review a large or unfamiliar diff", "audit subtle concurrency/security/numerics before a release"],
+          "evidence": "No clean review benchmark; reasoning (AA) + FrontierSWE/MirrorCode. Rule: reviewer family != author family; panels at the top.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.3-astra@medium || CC claude-opus-5-5@high",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@xhigh",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@high",
+            "CX gpt-6.3-astra@xhigh + CC claude-opus-5-5@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh || CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@max || CX gpt-6.3-astra@max + CC claude-opus-5-5@max"
+          ]
+        },
+        {
+          "id": "code.tests", "name": "Test writing",
+          "examples": ["unit tests for a pure function", "integration tests with fixtures/mocks", "property-based or adversarial tests for tricky invariants"],
+          "evidence": "Coding signals as code.feature, one notch cheaper (well-specified, verifiable).",
+          "confidence": "medium",
+          "floors": [1, 3, 4],
+          "ladder": [
+            "CX gpt-6-luna@high || CC claude-haiku-5-5@high",
+            "CX gpt-6.1-terra@high || CC claude-haiku-5-5@xhigh",
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CC claude-sonnet-5-5@high || CX gpt-6.2-sol@high",
+            "CX gpt-6.3-astra@medium || CC claude-sonnet-5-5@xhigh",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@xhigh",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh",
+            "CC claude-fable-5-2@high || CX gpt-6.3-astra@xhigh"
+          ]
+        },
+        {
+          "id": "code.frontend", "name": "Frontend, UI & web apps",
+          "examples": ["a component or style tweak", "a multi-page app with state", "polished, design-heavy interactive UI"],
+          "evidence": "LMArena WebDev (Dec 10): GPT-6.3 Astra Max 1829, Opus 5.5 Max 1817, Fable 5.2 xHigh 1815, Sonnet 5.5 xHigh 1772.",
+          "confidence": "high",
+          "floors": [1, 3, 4],
+          "ladder": [
+            "CC claude-haiku-5-5@xhigh || CX gpt-6.1-terra@high",
+            "CC claude-sonnet-5-5@medium || AG gemini-4-hydrogen@high",
+            "CC claude-sonnet-5-5@high || AG claude-sonnet-5-5@high",
+            "CC claude-sonnet-5-5@xhigh || CX gpt-6.3-astra@medium",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@high",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh",
+            "CC claude-opus-5-5@max || CX gpt-6.3-astra@xhigh",
+            "CX gpt-6.3-astra@max || CC claude-fable-5-2@xhigh"
+          ]
+        },
+        {
+          "id": "code.infra", "name": "Terminal, DevOps, environments & CI",
+          "examples": ["install deps, fix a PATH, write a Makefile", "Docker/CI pipeline, cloud CLI setup", "debug a broken cluster/toolchain end to end"],
+          "evidence": "Terminal-Bench 4.1: Carbon 66.2, Sonnet 65.2, Neon 65.2, Astra 63.6, Fable 61.6, Sol 60.1, Opus 59.1, Hydrogen 55.1.",
+          "confidence": "high",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@medium || CX gpt-6.1-terra@high",
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@medium",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "AG gemini-4-neon@high || CC claude-sonnet-5-5@xhigh",
+            "CC claude-sonnet-5-5@xhigh || CX gpt-6.3-astra@high",
+            "AG gemini-4-neon@xhigh || CX gpt-6.3-astra@xhigh",
+            "AG gemini-4-carbon@high || AG gemini-4-neon@xhigh"
+          ]
+        },
+        {
+          "id": "code.data", "name": "SQL, Spark, dataframes & analysis code",
+          "examples": ["a query or pandas transform", "a multi-stage pipeline / notebook analysis", "performance-critical or correctness-critical data jobs"],
+          "evidence": "Epoch DTBench: Hydrogen@high, Neon@high and Fable 5.2 tie at .987; Opus@max .982; 6.2 Astra .960. Near saturation.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@medium || CX gpt-6.1-terra@high",
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@medium",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "AG gemini-4-neon@high || CX gpt-6.3-astra@medium",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@xhigh",
+            "CX gpt-6.3-astra@xhigh || AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@high || CX gpt-6.3-astra@xhigh"
+          ]
+        },
+        {
+          "id": "code.algorithms", "name": "Algorithms & hard CS problems",
+          "examples": ["a standard algorithm/data structure", "a contest-style problem", "a novel algorithm or proof-carrying code"],
+          "evidence": "FrontierMath T4: 6.2 Astra/Fable/6.1 Sol 1.00; Mystery Game Puzzles: 6.2 Astra .945, 6.2 Sol .923; Chess: Neon .821. GPT-6.2 Sol@max is the value pick.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.2-sol@xhigh || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@max || AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@max + CX gpt-6.3-astra@max || CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "code.architecture", "name": "Architecture & technical design",
+          "examples": ["choose a library / small module layout", "design a service, schema or API", "design a system with hard trade-offs you can't easily undo"],
+          "evidence": "General reasoning (AA, ECI). Diverse two-family panels catch more design flaws than one deeper run.",
+          "confidence": "medium",
+          "floors": [0, 2, 4],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.3-astra@medium || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@xhigh",
+            "CX gpt-6.3-astra@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@high + CC claude-opus-5-5@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@max + CC claude-opus-5-5@xhigh || AG gemini-4-neon@xhigh + CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@max || CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh"
+          ]
+        },
+        {
+          "id": "code.orchestrate", "name": "Orchestrating a multi-agent coding job",
+          "examples": ["split a feature into 2-3 worker tasks", "coordinate parallel workers across vendors on one repo", "run a long autonomous multi-day build"],
+          "evidence": "AA (Astra@high 61 at 14k tokens), Remote Labor Index (Fable .412 >> Opus .212), APEX-Agents (Carbon .842, Neon .829). For large jobs consider Omnigent's polly.",
+          "confidence": "medium",
+          "floors": [1, 2, 3],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.3-astra@medium || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@xhigh",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@high",
+            "CX gpt-6.3-astra@xhigh || CC claude-opus-5-5@max",
+            "CX gpt-6.3-astra@max || CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@max || CX gpt-6.3-astra@max"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml-research",
+      "title": "ML research",
+      "intro": "Machine-learning research projects (incl. interpretability). Evidence: WeirdML v3 and PostTrainBench (Epoch), CritPt and FrontierMath (Epoch), LMArena Life/Physical/Social-science category, METR Q4 2026 (time horizons ~39-40h for Opus 5.5 / GPT-6 Astra). MLE-bench stopped accepting submissions in Apr 2026 (Gemini 3 Pro agents led then).",
+      "subs": [
+        {
+          "id": "ml.design", "name": "Experiment design & research planning",
+          "examples": ["pick baselines and metrics for a known setup", "design ablations/controls for a new hypothesis", "plan a research agenda with confounds you have to anticipate"],
+          "evidence": "LMArena Life/Physical/Social science: Neon xHigh 1534, Fable 5.2 1530, Carbon 1523, Opus 1520. CritPt: Fable .863, GPT-6 Astra .840, 6.2 Astra .837, Carbon .823.",
+          "confidence": "medium",
+          "floors": [0, 2, 4],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@high",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "AG gemini-4-neon@high || CX gpt-6.3-astra@medium",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@high",
+            "AG gemini-4-neon@xhigh || CC claude-opus-5-5@xhigh",
+            "CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh || CC claude-opus-5-5@max",
+            "CX gpt-6.3-astra@max + CC claude-opus-5-5@xhigh || AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@max || CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh"
+          ]
+        },
+        {
+          "id": "ml.implement", "name": "Implementing models, training & paper reproductions",
+          "examples": ["a standard training loop / fine-tune script", "implement a method from a paper", "a novel architecture or training trick nobody has code for"],
+          "evidence": "WeirdML v3: Fable@xhigh .725, GPT-6 Astra .601, 6.1 Sol .562, Opus@xhigh .554, Terra .449, Sonnet .411. PostTrainBench: all ~.44. MirrorCode: Claude leads fidelity.",
+          "confidence": "medium",
+          "floors": [0, 2, 4],
+          "ladder": [
+            "CX gpt-6.1-terra@high || AG gemini-4-hydrogen@high",
+            "CX gpt-6.2-sol@high || CC claude-sonnet-5-5@high",
+            "CX gpt-6.2-sol@xhigh || CC claude-sonnet-5-5@xhigh",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@high",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@high",
+            "CX gpt-6.3-astra@xhigh || CC claude-opus-5-5@xhigh",
+            "CX gpt-6.3-astra@max || CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@xhigh || CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "ml.debug-training", "name": "Debugging training runs",
+          "examples": ["shape/dtype errors, dataloader bugs", "loss NaNs, divergence, silent metric bugs", "distributed/precision bugs that only show at scale"],
+          "evidence": "As code.debug (reasoning + terminal), with ML judgment from ml.implement evidence.",
+          "confidence": "medium",
+          "ladder_ref": "code.debug",
+          "floors": [1, 2, 4]
+        },
+        {
+          "id": "ml.eval", "name": "Eval harnesses & benchmarking",
+          "examples": ["run an existing benchmark", "build a new eval harness with careful parsing/scoring", "design a contamination-resistant or adversarial eval"],
+          "evidence": "As code.feature: mostly careful engineering; frontier cases are design-heavy.",
+          "confidence": "medium",
+          "ladder_ref": "code.feature",
+          "floors": [1, 3, 5]
+        },
+        {
+          "id": "ml.analysis", "name": "Results analysis, stats & interpretation",
+          "examples": ["summarize a results table / make standard plots", "statistical tests, effect sizes, error analysis", "decide what the results actually mean for a paper claim"],
+          "evidence": "DTBench (Hydrogen/Neon/Fable ~.987), CritPt, LMArena science category (Neon #1).",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@medium || CX gpt-6.1-terra@high",
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@medium",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "AG gemini-4-neon@high || CX gpt-6.3-astra@medium",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@high",
+            "AG gemini-4-neon@xhigh || CX gpt-6.3-astra@xhigh",
+            "CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh || CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@max || CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "ml.interp", "name": "Interpretability research (nnsight / nnterp / probes / SAEs)",
+          "examples": ["run a logit lens / activation patching recipe", "a new probing or steering experiment", "a novel interpretability method or circuit analysis"],
+          "evidence": "No interp benchmark; ML-engineering (WeirdML) + science reasoning. Tooling decides at the bottom of the ladder: the nnsight/nnterp/nnspec skills are installed in the Claude harness, so Claude rungs come first for routine work.",
+          "confidence": "low",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "CC claude-sonnet-5-5@high || CX gpt-6.2-sol@high",
+            "CC claude-sonnet-5-5@xhigh || CX gpt-6.2-sol@xhigh",
+            "CC claude-opus-5-5@high || CX gpt-6.3-astra@high",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh",
+            "CX gpt-6.3-astra@xhigh || CC claude-opus-5-5@xhigh",
+            "CC claude-opus-5-5@max || CX gpt-6.3-astra@max",
+            "CC claude-fable-5-2@xhigh || CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "ml.theory", "name": "ML math, derivations & theory",
+          "examples": ["derive a gradient / check a loss formula", "a proof sketch or bound for a method", "new theory you intend to publish"],
+          "evidence": "FrontierMath T1-3: Fable 1.00, GPT-6.x .975-.986, Neon .960, Opus .960; T4: 6.2 Astra/Fable/6.1 Sol 1.00, Neon .976, 6.2 Sol .951 at ~$0.40/task proxy.",
+          "confidence": "high",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "CX gpt-6.2-sol@medium || AG gemini-4-hydrogen@xhigh",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.2-sol@max || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@max || AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@max + CX gpt-6.3-astra@max || CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "ml.infra", "name": "GPU / cluster / training infrastructure",
+          "examples": ["launch a pod, install CUDA deps", "multi-GPU / distributed config, sharding", "debug NCCL hangs, OOMs at scale, flaky clusters"],
+          "evidence": "As code.infra (Terminal-Bench 4.1). The Runpod plugin/skills live in the Claude harness: prefer CC when the job uses them.",
+          "confidence": "medium",
+          "ladder_ref": "code.infra",
+          "floors": [0, 2, 3]
+        }
+      ]
+    },
+    {
+      "id": "literature",
+      "title": "Literature & research",
+      "intro": "Finding, reading and synthesizing papers and sources. There is no current independent literature-QA leaderboard (SciArena retired Jul 2026; AstaBench leaderboards did not load), so picks combine: hallucination/accuracy (AA-Omniscience: Fable 5.2 accuracy 79% #1; Gemini 4 Carbon lowest hallucination rate 4%; Opus 5.5 ~50% and Sonnet ~43% hallucination when unsure), search (BrowseComp: GPT-6 Astra 91.5), long context (GraphWalks: Carbon 96.2, Neon 95.2), science reasoning and chart reading. ALWAYS ground citations in fetched sources.",
+      "subs": [
+        {
+          "id": "lit.lookup", "name": "Look up a specific paper, fact or citation",
+          "examples": ["find the arXiv ID / venue for a known paper", "what did paper X report for metric Y", "resolve conflicting numbers across versions of a paper"],
+          "evidence": "AA-Omniscience: Carbon@medium lowest hallucination (4%); Fable 5.2 highest accuracy (79%). SimpleQA Verified: Fable .94, 6.2 Astra .785, Carbon .777, Neon .752.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@medium || CX gpt-6.2-sol@low",
+            "AG gemini-4-neon@low || CX gpt-6.2-sol@medium",
+            "AG gemini-4-neon@medium || CX gpt-6.3-astra@low",
+            "CX gpt-6.3-astra@medium || AG gemini-4-carbon@low",
+            "AG gemini-4-carbon@medium || CX gpt-6.3-astra@high",
+            "CX gpt-6.3-astra@high || AG gemini-4-carbon@high",
+            "CC claude-fable-5-2@high || AG gemini-4-carbon@medium"
+          ]
+        },
+        {
+          "id": "lit.find", "name": "Find relevant papers (search & recall)",
+          "examples": ["5 key papers on a well-known topic", "related work across adjacent subfields and terminology", "exhaustive search for a niche or very recent line of work"],
+          "evidence": "BrowseComp (vendor): GPT-6 Astra 91.5, Opus 5 90.8, Fable 5 87.4. Recall improves with two different search agents (panels).",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@medium",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.3-astra@medium || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh || CC claude-opus-5-5@xhigh",
+            "CX gpt-6.3-astra@max + AG gemini-4-carbon@high || CX gpt-6.3-astra@max",
+            "CC claude-fable-5-2@high || CX gpt-6.3-astra@max + AG gemini-4-carbon@high"
+          ]
+        },
+        {
+          "id": "lit.read", "name": "Deep-read & critique one paper",
+          "examples": ["summarize contributions and setup", "check the method, math and figures for errors", "referee-level critique of a paper you'll build on"],
+          "evidence": "LMArena science category (Neon #1), Chartography (Neon 73.5, Fable 73.4, Carbon 72.5, GPT-6 Astra 71.0), CritPt (Fable/Astra lead), AA GDP.pdf (Neon@high, Astra@low tie #1).",
+          "confidence": "medium",
+          "floors": [0, 2, 4],
+          "ladder": [
+            "AG gemini-4-hydrogen@medium || CX gpt-6.3-astra@low",
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@medium",
+            "AG gemini-4-neon@medium || CX gpt-6.2-sol@high",
+            "AG gemini-4-neon@high || CX gpt-6.3-astra@medium",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@high",
+            "AG gemini-4-neon@xhigh || CX gpt-6.3-astra@xhigh",
+            "AG gemini-4-neon@xhigh + CX gpt-6.3-astra@xhigh || CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@max || AG gemini-4-neon@xhigh + CX gpt-6.3-astra@max"
+          ]
+        },
+        {
+          "id": "lit.review", "name": "Literature review & multi-paper synthesis",
+          "examples": ["summarize 5-10 papers into a table", "synthesize 20-50 papers into themes and gaps", "a survey-quality review of a fast-moving field"],
+          "evidence": "Long context: GraphWalks 1M Carbon 96.2, Neon 95.2 (vs GPT-6 Astra 71.8, Opus 66.8); MRCR GPT-6 Astra 96.3 at 1M; Carbon lowest hallucination.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@high",
+            "AG gemini-4-neon@medium || CX gpt-6.3-astra@medium",
+            "AG gemini-4-neon@high || CX gpt-6.3-astra@high",
+            "AG gemini-4-carbon@medium || CX gpt-6.3-astra@high",
+            "AG gemini-4-neon@xhigh || CX gpt-6.3-astra@xhigh",
+            "AG gemini-4-carbon@high || AG gemini-4-neon@xhigh",
+            "AG gemini-4-carbon@high + CX gpt-6.3-astra@xhigh || CC claude-opus-5-5@max",
+            "CC claude-fable-5-2@max || AG gemini-4-carbon@high + CX gpt-6.3-astra@xhigh"
+          ]
+        },
+        {
+          "id": "lit.novelty", "name": "Novelty / prior-art check",
+          "examples": ["has this exact method been published?", "is my contribution distinct from the nearest 10 papers?", "pre-submission novelty audit for a headline claim"],
+          "evidence": "As lit.find (recall) + low hallucination; absence of evidence is weak evidence, so hard/frontier always use two-family panels.",
+          "confidence": "medium",
+          "ladder_ref": "lit.find",
+          "floors": [1, 3, 4]
+        },
+        {
+          "id": "lit.verify", "name": "Verify citations & claims against sources",
+          "examples": ["check that each reference exists and the metadata is right", "check that each cited paper supports the sentence citing it", "audit every claim in a draft before submission"],
+          "evidence": "AA-Omniscience: Carbon@medium hallucination 4% (lowest); Fable 5.2 accuracy 79%. Never verify closed-book; never use Opus/Sonnet/Haiku/Luna without fetching the source (hallucination 34-79%).",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@medium",
+            "AG gemini-4-neon@medium || CX gpt-6.2-sol@high",
+            "AG gemini-4-carbon@low || CX gpt-6.3-astra@medium",
+            "AG gemini-4-carbon@medium || CX gpt-6.3-astra@high",
+            "AG gemini-4-carbon@high || CX gpt-6.3-astra@high",
+            "AG gemini-4-carbon@medium + CX gpt-6.3-astra@high || AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@high || AG gemini-4-carbon@high + CX gpt-6.3-astra@xhigh"
+          ]
+        },
+        {
+          "id": "lit.ideate", "name": "Research ideation & hypotheses",
+          "examples": ["list follow-up experiments for a known result", "generate and rank new hypotheses in your area", "find a genuinely new research direction"],
+          "evidence": "LMArena Expert: Carbon 1566, Opus 5.5 1549, Neon 1544; SimpleBench: Fable .939, Neon .933, Carbon .911, Opus .861. Diversity matters: panels / Omnigent's debby.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@high || CC claude-sonnet-5-5@high",
+            "AG gemini-4-neon@medium || CC claude-opus-5-5@medium",
+            "AG gemini-4-neon@high || CC claude-opus-5-5@high",
+            "CC claude-opus-5-5@xhigh || AG gemini-4-neon@high",
+            "AG gemini-4-carbon@high || CC claude-opus-5-5@xhigh",
+            "AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh",
+            "AG gemini-4-carbon@high + CX gpt-6.3-astra@xhigh + CC claude-opus-5-5@xhigh || AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@high || AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh"
+          ]
+        },
+        {
+          "id": "lit.web-report", "name": "General (non-academic) web research report",
+          "examples": ["compare 3 tools / products", "market or policy landscape with citations", "a contested question needing many primary sources"],
+          "evidence": "BrowseComp (GPT-6 Astra 91.5), WANDR (Fable 5.2 82.1 vs Opus 5.5 72.3), LMArena Search. Human boost: ChatGPT deep research + Gemini Deep Research.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@medium",
+            "CX gpt-6.2-sol@high || AG gemini-4-neon@medium",
+            "CX gpt-6.3-astra@medium || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@high",
+            "CX gpt-6.3-astra@xhigh || AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh || CC claude-opus-5-5@xhigh",
+            "CC claude-fable-5-2@high || CX gpt-6.3-astra@max"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paper-writing",
+      "title": "Paper writing",
+      "intro": "Writing research papers. Prose quality evidence is human preference (LMArena, Nov 22): Writing/Literature/Language: Carbon 1528, Opus 5.5 1518, Fable 5.2 1510, Neon 1507; Expert: Carbon 1566, Opus 1549, Neon 1544, Hydrogen@xhigh 1538; Creative Writing: Fable 5.2 1525, Opus 1518, Carbon 1518. No GPT-6.x model is in the top 15 of any text category, so GPT is used for math/LaTeX/figures, not prose. Overleaf is connected through MCP in the Claude harness.",
+      "subs": [
+        {
+          "id": "paper.outline", "name": "Storyline, outline & framing",
+          "examples": ["section outline from finished results", "choose the framing and contributions list", "reframe a paper after a reviewer kill-shot"],
+          "evidence": "LMArena Expert / Writing categories (Carbon, Opus, Neon lead).",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "AG gemini-4-hydrogen@high || CC claude-sonnet-5-5@medium",
+            "CC claude-opus-5-5@medium || AG gemini-4-neon@medium",
+            "CC claude-opus-5-5@high || AG gemini-4-neon@high",
+            "AG gemini-4-neon@high || CC claude-opus-5-5@xhigh",
+            "CC claude-opus-5-5@xhigh || AG gemini-4-carbon@high",
+            "AG gemini-4-carbon@high || CC claude-opus-5-5@xhigh",
+            "AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@high || AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh"
+          ]
+        },
+        {
+          "id": "paper.draft", "name": "Drafting sections",
+          "examples": ["related-work paragraph from your notes", "methods/results sections from code and tables", "the introduction of a paper with a subtle contribution"],
+          "evidence": "LMArena Writing/Lit & Expert: Carbon > Opus 5.5 ~ Neon; Hydrogen@xhigh strong for its cost (Expert 1538).",
+          "confidence": "medium",
+          "floors": [1, 3, 4],
+          "ladder": [
+            "CC claude-haiku-5-5@medium || AG gemini-4-hydrogen@medium",
+            "CC claude-sonnet-5-5@medium || AG gemini-4-hydrogen@medium",
+            "AG gemini-4-hydrogen@high || CC claude-sonnet-5-5@high",
+            "CC claude-opus-5-5@medium || AG gemini-4-neon@medium",
+            "CC claude-opus-5-5@high || AG gemini-4-neon@high",
+            "AG gemini-4-neon@high || AG claude-opus-5-5@high",
+            "AG gemini-4-neon@xhigh || CC claude-opus-5-5@xhigh",
+            "AG gemini-4-carbon@high || CC claude-opus-5-5@xhigh"
+          ]
+        },
+        {
+          "id": "paper.edit", "name": "Editing & polishing prose",
+          "examples": ["fix grammar, tighten a paragraph", "restructure a section for clarity and flow", "final pass on a camera-ready for voice and precision"],
+          "evidence": "As paper.draft.",
+          "confidence": "medium",
+          "ladder_ref": "paper.draft",
+          "floors": [0, 2, 4]
+        },
+        {
+          "id": "paper.abstract", "name": "Title, abstract & short high-leverage text",
+          "examples": ["abstract from a finished paper", "titles and one-sentence pitches", "the abstract for a top-venue submission"],
+          "evidence": "As paper.draft; short outputs make the top of the ladder cheap, so every difficulty starts higher.",
+          "confidence": "medium",
+          "ladder_ref": "paper.draft",
+          "floors": [2, 4, 5]
+        },
+        {
+          "id": "paper.latex", "name": "LaTeX, tables, formatting & build errors",
+          "examples": ["fix a compile error, format a table", "a venue template conversion, bib cleanup", "complex TikZ/pgfplots or a pathological build"],
+          "evidence": "Coding signals (as code.small-change). Overleaf MCP lives in the Claude harness: use CC when editing an Overleaf project and compile to verify.",
+          "confidence": "medium",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "CC claude-haiku-5-5@high || CX gpt-6-luna@high",
+            "CX gpt-6.1-terra@high || CC claude-haiku-5-5@xhigh",
+            "CC claude-sonnet-5-5@high || CX gpt-6.2-sol@medium",
+            "CX gpt-6.2-sol@high || CC claude-sonnet-5-5@xhigh",
+            "CC claude-sonnet-5-5@xhigh || CX gpt-6.3-astra@medium",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@high",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh"
+          ]
+        },
+        {
+          "id": "paper.figures", "name": "Figures & plots",
+          "examples": ["a standard matplotlib line/bar plot", "a multi-panel publication figure with consistent style", "a novel visualization that has to carry the paper's argument"],
+          "evidence": "Plotting code (coding signals) + visual judgment (LMArena WebDev/Vision favour Claude & GPT-6.3 Astra). Always render and look at the result.",
+          "confidence": "low",
+          "floors": [0, 2, 3],
+          "ladder": [
+            "CX gpt-6.1-terra@high || AG gemini-4-hydrogen@medium",
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@medium",
+            "CC claude-sonnet-5-5@high || CX gpt-6.2-sol@high",
+            "CC claude-sonnet-5-5@xhigh || AG gemini-4-neon@high",
+            "CX gpt-6.3-astra@high || CC claude-opus-5-5@high",
+            "CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@xhigh",
+            "CX gpt-6.3-astra@max || CC claude-opus-5-5@max"
+          ]
+        },
+        {
+          "id": "paper.math", "name": "Math exposition, proofs & notation",
+          "examples": ["typeset and sanity-check equations", "write up a proof, make notation consistent", "a new theorem and its proof for the paper"],
+          "evidence": "As ml.theory (FrontierMath). Proofs are checked by a different family than the one that wrote them.",
+          "confidence": "high",
+          "ladder_ref": "ml.theory",
+          "floors": [0, 2, 3]
+        },
+        {
+          "id": "paper.review", "name": "Simulated peer review & critique",
+          "examples": ["quick sanity read for obvious problems", "full mock review with scores", "a 3-reviewer panel before a top-venue submission"],
+          "evidence": "LMArena Expert (Carbon, Opus, Neon), reasoning (AA). Real venues use ~3 diverse reviewers; so do the top rungs. Reviewer family != author family.",
+          "confidence": "medium",
+          "floors": [0, 2, 4],
+          "ladder": [
+            "AG gemini-4-hydrogen@high || CX gpt-6.2-sol@high",
+            "AG gemini-4-neon@medium || CX gpt-6.3-astra@medium",
+            "CX gpt-6.3-astra@high || AG gemini-4-neon@high",
+            "AG gemini-4-neon@xhigh || CC claude-opus-5-5@xhigh",
+            "CX gpt-6.3-astra@high + AG gemini-4-neon@high || CC claude-opus-5-5@xhigh",
+            "CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high || CC claude-opus-5-5@max + AG gemini-4-neon@xhigh",
+            "CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh || CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh",
+            "CC claude-fable-5-2@max || CX gpt-6.3-astra@max + AG gemini-4-carbon@high + CC claude-opus-5-5@max"
+          ]
+        },
+        {
+          "id": "paper.rebuttal", "name": "Rebuttals & revision plans",
+          "examples": ["answer factual reviewer questions", "a point-by-point rebuttal with new experiments", "rescue a borderline paper against a hostile review"],
+          "evidence": "As paper.outline (framing + persuasion), with claims verified via lit.verify.",
+          "confidence": "medium",
+          "ladder_ref": "paper.outline",
+          "floors": [1, 2, 3]
+        }
+      ]
+    }
+  ]
+}
