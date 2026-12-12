@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Claude Code statusLine command that records Claude Pro rate limits for check_usage.py.
 
+NOT NEEDED INSIDE OMNIGENT: Omnigent installs its own statusLine in every Claude Code session and
+check_usage.py reads that capture directly (and Omnigent's --settings would override this one anyway).
+Only use this for standalone Claude Code outside Omnigent.
+
 Claude Code pipes a JSON object to the statusLine command on every refresh; on subscription
 plans it includes `rate_limits` with a 5-hour and a 7-day window (`used_percentage`,
 `resets_at`). This script saves them to ~/.cache/model-router/claude-rate-limits.json

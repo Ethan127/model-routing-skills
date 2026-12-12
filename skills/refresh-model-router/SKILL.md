@@ -40,7 +40,10 @@ The repo lives at the path in the Omnigent agents' AGENTS.md (`.../skills/`); wo
    local CLIs, not memory.
 6. **Keep `personal-overrides.md` intact.** Never delete or reword the user's entries. If one names a
    retired model or a tuple the new data contradicts, flag it to the user and suggest an update.
-7. **Record uncertainty.** When sources conflict or a category has no fresh benchmark, say so in
+7. **Keep the refusal-risk rule.** Claude over-flags biology/chemistry, security and some ML (user experience).
+   Don't route those to Claude just because a new Claude model tops a benchmark. Re-check only if the
+   user reports that a newer Claude model stopped flagging their work.
+8. **Record uncertainty.** When sources conflict or a category has no fresh benchmark, say so in
    `categories.md` (confidence line) and in `sources.md` (conflicts). Don't invent numbers.
 
 ## Procedure
@@ -145,8 +148,8 @@ matter, then:
 - `python3 S/validate_router.py` must print `OK`. It checks that every cell tuple (general table, categories
   and domain grids) exists in `tuples.csv`, that SKILL.md and categories.md list the same 30 categories, and
   that the domain grids are up to date with `domains.json`.
-- Run `python3 MR/scripts/check_usage.py`. Every pool should report numbers (Claude only if the statusline tap
-  is installed). If a vendor changed its usage output (the `agy usage` columns, or the Codex `rate_limits` event in
+- Run `python3 MR/scripts/check_usage.py`. Every pool should report numbers. Claude's comes from Omnigent's
+  per-session Claude Code status capture (`<tmp>/omnigent-*/claude-native/*/context_raw.json`, `rate_limits`). If a vendor changed its usage output (the `agy usage` columns, or the Codex `rate_limits` event in
   rollout logs), fix the parser, and update the thresholds if the plans' windows changed.
 - Spot-check reachability: every `AG` tuple must appear in `agy models`. Every `CX` model must be listed on
   learn.chatgpt.com/codex/models for Plus. No `CC` non-† cell may use a credits-only model.

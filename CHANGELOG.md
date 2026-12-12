@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12: Claude usage via Omnigent, refusal-risk routing
+
+- `check_usage.py` now reads Claude Pro's 5h/7-day usage from the status data Omnigent captures in every Claude
+  Code session (`context_raw.json` → `rate_limits`). No change to `~/.claude/settings.json` is needed; the
+  statusline tap is now only for standalone Claude Code.
+- New **Refusal risk** rule: biology/chemistry/molecular work, cybersecurity and safety- or bio-adjacent ML go to GPT/Gemini,
+  never Claude (Fable and Opus flag these most). This is the user's experience with the benign CVIE molecular-generation project.
+  - Claude sessions on such projects hand off at the start; a flagged request triggers a handoff, not a retry.
+  - `security` row: Claude Opus/Fable → `CX gpt-6.3-astra` (+ `AG gemini-4-neon` panel at SOTA).
+  - Added to `personal-overrides.md` and the Omnigent agents' `AGENTS.md`.
+
 ## 2026-12-12: core-domain grids, usage watchdog, Omnigent-only install
 
 - **Fine-grained core domains** (`data/domains.json` → `references/domains/*.md`, built by `build_domains.py`):

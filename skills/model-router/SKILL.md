@@ -26,12 +26,13 @@ snapshot, or a major model has shipped since, tell the user and suggest running 
    - **Smart**: a mistake is expensive, Default already failed once, or the user says "be careful", "think hard" or "important".
    - **SOTA**: the user asks for the best, Smart failed, or the stakes are high. Check the cost guard first.
    The user can also say how cost-efficient to be ("cheap mode", "don't care about quota"); that overrides the column choice.
-4. **Check the user's personal overrides** in `references/personal-overrides.md`. Where an override
+4. **Check refusal risk** (next-to-last rule below): biology/chemistry, security and some ML go to GPT or Gemini, not Claude.
+5. **Check the user's personal overrides** in `references/personal-overrides.md`. Where an override
    matches, it wins over the table.
-5. **Check pool health**: `python3 scripts/check_usage.py` (see "Usage watchdog"). If the picked
+6. **Check pool health**: `python3 scripts/check_usage.py` (see "Usage watchdog"). If the picked
    tuple's pool is at `warn` or worse, use the cell's `↳` fallback (domain grids) or the fallback in
    `references/categories.md`.
-6. **Dispatch** with Omnigent's native mechanisms (see "How to dispatch"), not terminal commands:
+7. **Dispatch** with Omnigent's native mechanisms (see "How to dispatch"), not terminal commands:
    a **subagent** if the user won't need to talk to it, a **nested agent** if they will.
 
 ## Notation
@@ -85,7 +86,7 @@ verification, move one rung up that subcategory's ladder (listed under each grid
 | 11 | `data-sql` SQL, Spark, notebooks, pipelines | `AG gemini-4-hydrogen@medium` | `AG gemini-4-hydrogen@high` | `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@high` † |
 | 12 | `ml-research-eng` ML engineering & experiments | `CX gpt-6.1-terra@xhigh` | `CX gpt-6.2-sol@xhigh` | `CX gpt-6.3-astra@xhigh` | `CC claude-fable-5-2@xhigh` † |
 | 13 | `architecture` System design & tech planning | `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@high` | `CX gpt-6.3-astra@max + CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@max` † |
-| 14 | `security` Security review (authorized) | `CX gpt-6.2-sol@high` | `CC claude-opus-5-5@high` | `CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@max` † |
+| 14 | `security` Security review (authorized) | `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@high` | `CX gpt-6.3-astra@xhigh` | `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` |
 | 15 | `math` Math & proofs | `CX gpt-6.2-sol@high` | `CX gpt-6.2-sol@max` | `CX gpt-6.3-astra@max` | `CC claude-fable-5-2@max + CX gpt-6.3-astra@max` † |
 | 16 | `science` Science & technical reasoning | `CX gpt-6.2-sol@medium` | `CX gpt-6.2-sol@xhigh` | `CX gpt-6.3-astra@xhigh` | `CC claude-fable-5-2@max` † |
 | 17 | `professional-domain` Finance, legal, medical, strategy | `AG gemini-4-hydrogen@high` | `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max` † |
@@ -126,6 +127,34 @@ Per-tuple scores, token use and quota notes are in `references/tuples.md`.
 - **Batch for quotas.** Subscription limits count messages and sessions, not just tokens. Put many small
   items in one call.
 
+## Refusal risk: keep Claude off biology, security and some ML
+
+Claude models, **especially the newest and strongest (Fable 5.2, Opus 5.5)**, flag or refuse requests in
+some domains far more often than GPT or Gemini models, even clearly benign ones. The user's own example: the
+**CVIE molecular-generation project** (harmless) is unusable on Claude because it gets flagged as biology.
+Treat these as **refusal-prone**:
+
+- **Biology and chemistry:** molecules, SMILES, proteins, DNA/RNA, genomics, docking, drug design,
+  pathogens, toxins, lab protocols, and any ML on molecular or biological data.
+- **Cybersecurity:** exploits, vulnerabilities, malware analysis, pentesting, CTFs, reverse engineering,
+  fuzzing, even defensive or authorized work.
+- **Some ML:** jailbreaks, red-teaming, safety or dangerous-capability evals, and anything that also touches
+  the two areas above.
+
+For refusal-prone work:
+1. **Never use a Claude tuple** (any CC cell, or AG with a claude-* model) as the worker. If a cell's primary is Claude, use its
+   `↳` fallback. If both sides are Claude, use the GPT or Gemini side of the nearest rung in that column, or the
+   same-tier GPT/Gemini tuple from the handoff table. In panels, swap the Claude member for
+   Gemini 4 Neon in Antigravity at a similar effort.
+2. **If the whole project is refusal-prone and you are a Claude session**, hand the session off at the
+   start (handoff protocol, successor `codex-routed` or `antigravity-routed` with Gemini). Tell the user why.
+   Don't wait to be flagged: the orchestrator reads the content too.
+3. **If Claude flags or refuses mid-task**, don't rephrase and retry on Claude. Retries rarely help, and
+   repeated flags are bad for the account. Hand off to the non-Claude successor right away and add a
+   line to `references/personal-overrides.md`.
+4. Literature search and paper writing on these topics follow the same rule: use Gemini or GPT cells even
+   where Claude leads on prose.
+
 ## Cost guard (subscription economics)
 
 The three subscriptions are flat-rate and reimbursed by work, so **tokens inside a plan cost nothing
@@ -149,7 +178,7 @@ There are four independent pools. Spreading work across them is the biggest thro
 
 | Pool | Holds | Check usage | Typical role |
 |---|---|---|---|
-| Claude Pro (`claude`) | Opus/Sonnet/Haiku 5.5 in Claude Code and the app | `check_usage.py` (needs the statusline tap) or `/usage` | code craft, refactors, frontend, writing |
+| Claude Pro (`claude`) | Opus/Sonnet/Haiku 5.5 in Claude Code and the app | `check_usage.py` (reads Omnigent's Claude status capture) | code craft, refactors, frontend, writing |
 | ChatGPT Plus (`codex`) | Codex (Astra/Sol/Terra/Luna) and the ChatGPT app | `check_usage.py` (Codex logs) | reasoning, debugging, planning, math, bulk |
 | Google AI Pro, Gemini meter (`gemini`) | Neon/Carbon/Hydrogen in Antigravity and the Gemini app | `check_usage.py` (`agy usage`) | terminal, long context, docs, office, research |
 | Google AI Pro, Claude meter (`ag-claude`) | Opus/Sonnet 5.5 (≤ high) **inside Antigravity** | `check_usage.py` (`agy usage`) | **overflow for Claude** when Claude Pro runs dry |
@@ -181,9 +210,8 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
 - `ok`: carry on.
 - `warn`: send new delegated work to other pools; finish your current subtask; check again after it.
 - `handoff`: start the handoff now, at the next safe point (never mid-edit).
-- `unknown` (usually `claude` without the statusline tap): treat as `warn` for long tasks. Mention once
-  that installing `scripts/claude_statusline_tap.py` as Claude Code's statusLine makes the check exact.
-  Never install it yourself without the user's OK.
+- `unknown`: treat as `warn` for long tasks. (Inside Omnigent this is rare: Claude usage comes from the status
+  data Omnigent captures in every Claude Code session, and Codex/Gemini from their own logs and `agy usage`.)
 
 **Handoff protocol** (do all steps, then stop working in this session):
 1. **Safe point.** Finish or revert the half-done edit so the tree builds; don't start anything new.
@@ -204,6 +232,7 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
    | `gemini` (AG Neon/Carbon/Hydrogen) | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh` | `AG claude-opus-5-5@high` |
    | `ag-claude` (AG Opus/Sonnet) | `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
 
+   For refusal-prone work (see "Refusal risk"), skip every Claude entry.
    If every pool is at `handoff`, don't switch: commit WIP, write the brief, and tell the user when the
    earliest pool resets (`resets` column). Never move to paid credits (†) without asking.
 5. **Launch it as a nested agent** in the same workspace, so the user can talk to it directly:
@@ -317,5 +346,5 @@ prompt plus the exact app, mode and model to pick, e.g. "ChatGPT → Images" or 
 - `references/subscriptions.md`: what each plan includes, surfaces, limits, and what's *not* included
 - `references/personal-overrides.md`: the user's own experience, which **wins over the table**
 - `references/sources.md`: where each number came from, with dates and known conflicts
-- `scripts/check_usage.py`: quota check per pool; `scripts/claude_statusline_tap.py`: optional Claude Code statusLine that feeds it
+- `scripts/check_usage.py`: quota check per pool; `scripts/claude_statusline_tap.py`: statusLine for standalone Claude Code only (not needed in Omnigent)
 - `data/tuples.csv`: source of truth for `tuples.md`; `data/domains.json`: source of truth for the domain grids; `data/epoch-eci-*.csv`: raw Epoch snapshot

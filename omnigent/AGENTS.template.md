@@ -34,7 +34,12 @@ weekly quota, not API dollars. Two skills are bundled with this agent:
    the brief, start a successor **nested agent** on another vendor's pool, tell the user in one short message,
    then stop editing. The user explicitly wants this to happen automatically so they are never left with a
    half-done change when a quota runs out.
-5. **Paid credits need a yes first**: Claude Fable 5.2 (usage credits), Codex credits beyond Plus, Antigravity
+5. **Refusal risk: keep Claude off biology/chemistry/molecular work, cybersecurity, and safety- or bio-adjacent ML.**
+   Claude (especially Fable and Opus) flags these far more than GPT or Gemini, even benign work like the user's
+   CVIE molecular-generation project. Route such work to GPT or Gemini. If you are a Claude session and the whole
+   project is in one of these areas, hand off at the start (see model-router's "Refusal risk"). If Claude flags
+   something, don't retry it on Claude; hand off.
+6. **Paid credits need a yes first**: Claude Fable 5.2 (usage credits), Codex credits beyond Plus, Antigravity
    overages (keep on Never). Never pass permission modes that skip approval. Never use API keys; make sure
    `ANTHROPIC_API_KEY` is unset if you ever have to call `claude` from a shell.
 

@@ -200,9 +200,13 @@ Threat modelling, auditing code for vulnerabilities, CTF-style analysis (authori
 | Column | Primary | Fallback |
 |---|---|---|
 | Cheap | `CX gpt-6.2-sol@high` | `AG gemini-4-hydrogen@high` |
-| Default | `CC claude-opus-5-5@high` | `CX gpt-6.3-astra@high` |
-| Smart | `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@xhigh` |
-| SOTA | `CC claude-fable-5-2@max` † | `CX gpt-6.3-astra@max` |
+| Default | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
+| Smart | `CX gpt-6.3-astra@xhigh` | `AG gemini-4-neon@xhigh` |
+| SOTA | `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@max` |
+
+**No Claude in this category (refusal risk, user experience 2026-12-12):** Claude, especially Fable and Opus,
+flags security work far more often than GPT or Gemini, even authorized or defensive work. Before that, the cells were
+Opus@high / Opus@xhigh / Fable@max.
 
 Evidence: **weak.** The only per-model data is from 2025-era runs: Cybench (Claude led, Opus 4.6 0.93) and ExploitBench (GPT-5.5 led). AA's new Cyber Index showed no values when fetched. Confidence: low. This category is a prime candidate for your personal override.
 

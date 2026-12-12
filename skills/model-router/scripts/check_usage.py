@@ -6,8 +6,10 @@ Pools and where the numbers come from (all read-only):
               (~/.codex/sessions and ~/.omnigent/codex-native/*/codex-home/sessions).
   gemini      Google AI Pro, Gemini models in Antigravity: `agy usage`.
   ag-claude   Google AI Pro, "Claude and GPT models" meter in Antigravity: `agy usage`.
-  claude      Claude Pro: cache written by claude_statusline_tap.py
-              (~/.cache/model-router/claude-rate-limits.json). "unknown" if the tap is not installed.
+  claude      Claude Pro: Omnigent's own statusLine capture for Claude Code sessions
+              (<tmp>/omnigent-*/claude-native/<session>/context_raw.json, field `rate_limits`),
+              newest file wins. Outside Omnigent: the cache written by claude_statusline_tap.py
+              (~/.cache/model-router/claude-rate-limits.json). "unknown" if neither exists.
 
 Verdict per pool, from the worse of the 5-hour and weekly windows:
   ok        below the warn thresholds
@@ -28,6 +30,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 import time
 
 WARN_5H, HANDOFF_5H = 75.0, 90.0
@@ -133,19 +136,43 @@ def agy():
     return res
 
 
+def _omnigent_claude_captures():
+    roots = {tempfile.gettempdir(), "/tmp", os.environ.get("OMNIGENT_HARNESS_TMP_PARENT", "")}
+    files = set()
+    for r in filter(None, roots):
+        files.update(glob.glob(os.path.join(r, "omnigent-*", "claude-native", "*", "context_raw.json")))
+        files.update(glob.glob(os.path.join(r, "claude-native", "*", "context_raw.json")))
+    files.update(glob.glob("/var/folders/*/*/T/omnigent-*/claude-native/*/context_raw.json"))
+    return sorted(files, key=os.path.getmtime, reverse=True)
+
+
 def claude():
-    if not CLAUDE_CACHE.exists():
-        return {"pool": "claude", "verdict": "unknown",
-                "source": "no statusline cache; install claude_statusline_tap.py (see SKILL.md) or check /usage"}
-    try:
-        d = json.loads(CLAUDE_CACHE.read_text())
-    except ValueError:
-        return {"pool": "claude", "verdict": "unknown", "source": "unreadable cache"}
-    five = window(d.get("five_hour_pct"), d.get("five_hour_resets_at"))
-    week = window(d.get("weekly_pct"), d.get("weekly_resets_at"))
-    return {"pool": "claude", "five_hour": five, "weekly": week, "verdict": verdict(five, week),
-            "data_age_min": round((NOW - d.get("written_at", NOW)) / 60),
-            "source": "Claude Code statusline cache (updates while a Claude Code session is active)"}
+    for f in _omnigent_claude_captures()[:10]:
+        try:
+            rl = json.loads(pathlib.Path(f).read_text()).get("rate_limits") or {}
+        except (OSError, ValueError):
+            continue
+        five_raw, week_raw = rl.get("five_hour") or {}, rl.get("seven_day") or {}
+        if not five_raw and not week_raw:
+            continue
+        five = window(five_raw.get("used_percentage"), five_raw.get("resets_at"))
+        week = window(week_raw.get("used_percentage"), week_raw.get("resets_at"))
+        return {"pool": "claude", "five_hour": five, "weekly": week, "verdict": verdict(five, week),
+                "data_age_min": round((NOW - os.path.getmtime(f)) / 60),
+                "source": "Omnigent Claude Code status capture (updates while a Claude session is active)"}
+    if CLAUDE_CACHE.exists():
+        try:
+            d = json.loads(CLAUDE_CACHE.read_text())
+        except ValueError:
+            d = None
+        if d:
+            five = window(d.get("five_hour_pct"), d.get("five_hour_resets_at"))
+            week = window(d.get("weekly_pct"), d.get("weekly_resets_at"))
+            return {"pool": "claude", "five_hour": five, "weekly": week, "verdict": verdict(five, week),
+                    "data_age_min": round((NOW - d.get("written_at", NOW)) / 60),
+                    "source": "claude_statusline_tap cache"}
+    return {"pool": "claude", "verdict": "unknown",
+            "source": "no Claude Code session has reported usage yet (any Omnigent Claude session will); or /usage"}
 
 
 def main():

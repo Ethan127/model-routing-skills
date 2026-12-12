@@ -22,6 +22,8 @@ Epoch AI (ECI plus per-variant benchmark CSVs) and LMArena, plus official plan p
   cross-pool fallback.
 - **Paid paths are opt-in.** Claude Fable 5.2 is credits-only on Pro, so it appears only in SOTA
   cells, marked †. The agent asks before using it unless a personal override pre-approves it.
+- **Refusal risk.** Claude (especially Fable and Opus) over-flags biology/chemistry, security and some ML, so those
+  tasks route to GPT or Gemini, and a Claude session hands off rather than retrying when it gets flagged.
 - **Personal experience wins.** [`personal-overrides.md`](skills/model-router/references/personal-overrides.md)
   overrides the benchmark-derived table, and refreshes preserve it.
 
@@ -46,9 +48,12 @@ matching built-in `*-native-ui` agent (same harness, terminals and spawning) plu
 If the picker remembers an earlier choice, pick a `*-routed` agent once. **Re-run the installer after changing
 anything under `skills/`**, because the agents carry copies.
 
-Optional: for exact Claude Pro usage numbers, set Claude Code's statusLine to
-`python3 <repo>/skills/model-router/scripts/claude_statusline_tap.py`. It caches the 5h/weekly rate limits
-for `check_usage.py`. Without it the Claude pool reads `unknown` and agents fall back to conservative handoffs.
+Usage data needs no setup in Omnigent:
+- **Claude Pro:** read from the status data Omnigent already captures in every Claude Code session.
+- **Codex:** read from its rollout logs.
+- **Antigravity:** read from `agy usage`.
+
+`scripts/claude_statusline_tap.py` exists only for standalone Claude Code outside Omnigent.
 
 ## Maintenance
 
