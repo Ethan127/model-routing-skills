@@ -1,0 +1,73 @@
+surface,model,effort,aa_index,out_tok_k,usd_in,usd_out,pool,quota_note,notes
+CC,claude-fable-5-2,max,65,274,8,40,claude-credits,usage credits (pay-as-you-go) on Pro,#1 AA Intelligence Index v5.0.2 and #1 Epoch ECI 172.4; very slow (42 min/task)
+CC,claude-fable-5-2,xhigh,62,162,8,40,claude-credits,usage credits (pay-as-you-go) on Pro,
+CC,claude-fable-5-2,high,62,97.8,8,40,claude-credits,usage credits (pay-as-you-go) on Pro,Anthropic default effort for Fable; best Fable value
+CC,claude-fable-5-2,medium,56,43.1,8,40,claude-credits,usage credits (pay-as-you-go) on Pro,
+CC,claude-fable-5-2,low,54,35.9,8,40,claude-credits,usage credits (pay-as-you-go) on Pro,
+CC,claude-opus-5-5,max,59,173,4,20,claude-pro,Pro 5h + weekly pool,
+CC,claude-opus-5-5,xhigh,58,103,4,20,claude-pro,Pro 5h + weekly pool,Opus sweet spot: +6 pts over high
+CC,claude-opus-5-5,high,52,60.1,4,20,claude-pro,Pro 5h + weekly pool,
+CC,claude-opus-5-5,medium,48,43.8,4,20,claude-pro,Pro 5h + weekly pool,Claude Code default on Pro; do not leave it here for hard work
+CC,claude-opus-5-5,low,35,19.1,4,20,claude-pro,Pro 5h + weekly pool,
+CC,claude-sonnet-5-5,max,55,285,2,10,claude-pro,Pro 5h + weekly pool,token hungry; Opus xhigh is smarter for fewer tokens
+CC,claude-sonnet-5-5,xhigh,50,122,2,10,claude-pro,Pro 5h + weekly pool,coding specialist: Terminal-Bench 4.1 65.2; MirrorCode 0.978
+CC,claude-sonnet-5-5,high,41,58.4,2,10,claude-pro,Pro 5h + weekly pool,Anthropic default effort for Sonnet
+CC,claude-sonnet-5-5,medium,31,30.7,2,10,claude-pro,Pro 5h + weekly pool,
+CC,claude-sonnet-5-5,low,26,20.9,2,10,claude-pro,Pro 5h + weekly pool,
+CC,claude-haiku-5-5,max,37,226,0.1,0.5,claude-pro,Pro 5h + weekly pool,SimpleQA Verified 0.24: never trust closed-book facts
+CC,claude-haiku-5-5,xhigh,35,136,0.1,0.5,claude-pro,Pro 5h + weekly pool,
+CC,claude-haiku-5-5,high,30,88.1,0.1,0.5,claude-pro,Pro 5h + weekly pool,
+CC,claude-haiku-5-5,medium,25,53.3,0.1,0.5,claude-pro,Pro 5h + weekly pool,
+CC,claude-haiku-5-5,low,19,28.2,0.1,0.5,claude-pro,Pro 5h + weekly pool,
+AG,claude-opus-5-5,high,52,60.1,4,20,google-ag-claude,Antigravity 'Claude and GPT models' meter (separate from Gemini meter),overflow pool for Claude when Claude Pro is exhausted
+AG,claude-opus-5-5,medium,48,43.8,4,20,google-ag-claude,Antigravity 'Claude and GPT models' meter,
+AG,claude-opus-5-5,low,35,19.1,4,20,google-ag-claude,Antigravity 'Claude and GPT models' meter,
+AG,claude-sonnet-5-5,high,41,58.4,2,10,google-ag-claude,Antigravity 'Claude and GPT models' meter,
+AG,claude-sonnet-5-5,medium,31,30.7,2,10,google-ag-claude,Antigravity 'Claude and GPT models' meter,
+AG,claude-sonnet-5-5,low,26,20.9,2,10,google-ag-claude,Antigravity 'Claude and GPT models' meter,
+CX,gpt-6.3-astra,max,64,44.6,8,40,openai-plus,Codex on Plus: 18-150 msgs/5h (shared w/ cloud; weekly cap may apply),released 2026-12-11; #2 AA; ~4x cheaper per task than Fable max
+CX,gpt-6.3-astra,xhigh,62,20.2,8,40,openai-plus,Codex on Plus: 18-150 msgs/5h,
+CX,gpt-6.3-astra,high,61,14,8,40,openai-plus,Codex on Plus: 18-150 msgs/5h,best value tuple on any of the three subscriptions
+CX,gpt-6.3-astra,medium,57,7.94,8,40,openai-plus,Codex on Plus: 18-150 msgs/5h,OpenAI default effort; = Opus 5.5 max-level quality at ~1/20 the output tokens
+CX,gpt-6.3-astra,low,43,3.13,8,40,openai-plus,Codex on Plus: 18-150 msgs/5h,ties #1 on AA GDP.pdf (PDF work) at this effort
+CX,gpt-6.2-sol,max,57,40.4,2,10,openai-plus,Codex on Plus: 17-180 msgs/5h,FrontierMath T4 0.95
+CX,gpt-6.2-sol,xhigh,56,24.3,2,10,openai-plus,Codex on Plus: 17-180 msgs/5h,
+CX,gpt-6.2-sol,high,55,20.2,2,10,openai-plus,Codex on Plus: 17-180 msgs/5h,
+CX,gpt-6.2-sol,medium,52,13.7,2,10,openai-plus,Codex on Plus: 17-180 msgs/5h,
+CX,gpt-6.2-sol,low,41,5.98,2,10,openai-plus,Codex on Plus: 17-180 msgs/5h,
+CG,gpt-6.2-sol,high,55,20.2,2,10,openai-plus,ChatGPT Plus chat (Thinking: Medium/High; no xhigh on Plus),ChatGPT app 'GPT-6.2 Thinking'
+CG,gpt-6.2-sol,medium,52,13.7,2,10,openai-plus,ChatGPT Plus chat,
+CG,gpt-6.2-sol,none,,,2,10,openai-plus,ChatGPT Plus chat,'Instant' mode; not benchmarked by AA
+CX,gpt-6.1-terra,max,51,59.9,1,5,openai-plus,Codex on Plus: 35-285 msgs/5h,
+CX,gpt-6.1-terra,xhigh,45,26.2,1,5,openai-plus,Codex on Plus: 35-285 msgs/5h,
+CX,gpt-6.1-terra,high,43,16.7,1,5,openai-plus,Codex on Plus: 35-285 msgs/5h,
+CX,gpt-6.1-terra,medium,38,10.9,1,5,openai-plus,Codex on Plus: 35-285 msgs/5h,
+CX,gpt-6.1-terra,low,29,4.42,1,5,openai-plus,Codex on Plus: 35-285 msgs/5h,
+CX,gpt-6-luna,max,28,75.3,0.1,0.5,openai-plus,Codex on Plus: 350-3000 msgs/5h,highest message volume of any tuple
+CX,gpt-6-luna,xhigh,23,43.9,0.1,0.5,openai-plus,Codex on Plus: 350-3000 msgs/5h,
+CX,gpt-6-luna,high,21,32.8,0.1,0.5,openai-plus,Codex on Plus: 350-3000 msgs/5h,
+CX,gpt-6-luna,medium,18,19.8,0.1,0.5,openai-plus,Codex on Plus: 350-3000 msgs/5h,
+CX,gpt-6-luna,low,10,3.3,0.1,0.5,openai-plus,Codex on Plus: 350-3000 msgs/5h,
+AG,gemini-4-neon,xhigh,62,142,3,15,google-gemini,Antigravity 'Gemini Models' meter (5h + weekly),#3 AA; leads APEX-Agents/Chess/EBR/SpireClimb; AA Finance & Legal #1
+AG,gemini-4-neon,high,60,90.2,3,15,google-gemini,Antigravity 'Gemini Models' meter,Google default effort
+AG,gemini-4-neon,medium,55,50,3,15,google-gemini,Antigravity 'Gemini Models' meter,
+AG,gemini-4-neon,low,44,21.7,3,15,google-gemini,Antigravity 'Gemini Models' meter,
+GA,gemini-4-neon,high,60,90.2,3,15,google-gemini,Gemini app (compute-based 5h + weekly; AI Pro = 4x standard),app exposes low/medium/high only
+GA,gemini-4-neon,medium,55,50,3,15,google-gemini,Gemini app,
+GA,gemini-4-neon,low,44,21.7,3,15,google-gemini,Gemini app,
+AG,gemini-4-carbon,high,60,123,4,20,google-gemini,Antigravity 'Gemini Models' meter (Carbon is NOT in the Gemini app on AI Pro),#1 LMArena Text (1527); #1 Terminal-Bench 4.1 (66.2); #1 APEX-Agents (0.842); #1 GraphWalks 1M
+AG,gemini-4-carbon,medium,58,103,4,20,google-gemini,Antigravity 'Gemini Models' meter,
+AG,gemini-4-carbon,low,54,86.2,4,20,google-gemini,Antigravity 'Gemini Models' meter,
+AG,gemini-4-hydrogen,xhigh,54,154,1.5,7.5,google-gemini,Antigravity 'Gemini Models' meter,fast (~190 tok/s)
+AG,gemini-4-hydrogen,high,51,85,1.5,7.5,google-gemini,Antigravity 'Gemini Models' meter,default executor in Antigravity Orchestrator
+AG,gemini-4-hydrogen,medium,41,39.4,1.5,7.5,google-gemini,Antigravity 'Gemini Models' meter,
+AG,gemini-4-hydrogen,low,27,14.1,1.5,7.5,google-gemini,Antigravity 'Gemini Models' meter,
+CG,chatgpt-images-2.6,-,,,,,openai-plus,ChatGPT Plus image generation (no published cap),GPT Image 2.6: #1 AA Text-to-Image (1266) and #2 AA Image Editing
+GA,nano-banana-3,-,,,,,google-gemini,Gemini app / AI Studio 'expanded' on AI Pro,#5 AA T2I (1212) at ~1/6 the API price of GPT Image 2.6; #4 LMArena image edit
+GA,gemini-omni-flash,-,,,,,google-gemini,Gemini app video on AI Pro,Gemini Omni Flash family holds #1-#3 LMArena Text-to-Video
+FL,gemini-omni-flash,-,,,,,google-flow,Google Flow: 1000 credits/month on AI Pro,best place for multi-shot video work
+CG,chatgpt-deep-research,-,,,,,openai-plus,'Expanded' deep research on Plus (no published count),
+GA,gemini-deep-research,-,,,,,google-gemini,'Expanded' Deep Research on AI Pro; burns Gemini compute quota,
+GA,gemini-notebook,-,,,,,google-gemini,Gemini Notebook (ex-NotebookLM): 500 notebooks x 300 sources on AI Pro,source-grounded Q&A over a fixed corpus
+CA,claude-research,-,,,,,claude-pro,claude.ai Research (Pro pool; Fable via credits),
+CA,claude-in-chrome,-,,,,,claude-pro,Claude in Chrome browser agent (Pro pool),
