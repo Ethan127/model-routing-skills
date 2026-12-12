@@ -32,7 +32,9 @@ weekly quota, not API dollars. Two skills are bundled with this agent:
    the current atomic step, run `check_usage.py --pool <your pool>` (exit 0 ok, 10 warn/unknown, 20 handoff).
    On `handoff`, follow the model-router **handoff protocol** without asking: commit WIP on a branch, write
    the brief, start a successor **nested agent** on another vendor's pool, tell the user in one short message,
-   then stop editing. The user explicitly wants this to happen automatically so they are never left with a
+   then stop editing. Hand back to an earlier session in the handoff chain instead (preferring the original session)
+   whenever its pool has room again, using `sys_session_message`; the user authorizes this. If you receive a message
+   starting `[model-router hand-back]`, resume the task from that brief. The user explicitly wants this to happen automatically so they are never left with a
    half-done change when a quota runs out.
 5. **Refusal risk: keep Claude off biology/chemistry/molecular work, cybersecurity, and safety- or bio-adjacent ML.**
    Claude (especially Fable and Opus) flags these far more than GPT or Gemini, even benign work like the user's

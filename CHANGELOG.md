@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12: hand-back and chained handoffs
+
+- When a successor runs low, it first **hands back** to an earlier session in the handoff chain (original
+  session first) whose pool has room again (verdict `ok` and 5h ≤ 50%, the margin that stops bouncing), via
+  `sys_session_message` with a `[model-router hand-back]` brief. Only if none qualifies does it create a new nested agent.
+- Briefs carry the **handoff chain** (session id, tuple, pool, title). Sessions get their own id from
+  `sys_session_get_info()`, and `created_by_session_id` gives the creator.
+- Confirmed in Omnigent's code: a nested agent can create another nested agent. Nested agents form one flat family of
+  siblings under the original session (no depth limit; it needs a private, user-owned session and the nested-agent
+  feature, which is on by default).
+- Sessions don't close themselves after handing off, so work can come back to them.
+
 ## 2026-12-12: Claude usage via Omnigent, refusal-risk routing
 
 - `check_usage.py` now reads Claude Pro's 5h/7-day usage from the status data Omnigent captures in every Claude

@@ -219,11 +219,20 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
    `git add -A && git commit -m "WIP(handoff): <state>"`. Don't push unless the task already involved
    pushing. Never commit secrets.
 3. **Write the brief.** Goal; what is done (with commit hashes); what is next, as a checklist; open
-   questions and decisions; how to verify (commands); the routing cell you were executing and why.
-   Save it to `$(git rev-parse --git-dir)/model-router-handoff.md` (untracked) as well.
-4. **Pick the successor**, the first entry whose pool `check_usage.py` reports as `ok`:
-   - the `↳` fallback of the cell you were executing, if it is on another pool;
-   - otherwise this table, matching the tier you were running at:
+   questions and decisions; how to verify (commands); the routing cell you were executing and why; and the
+   **handoff chain** (see below) with yourself appended. Save it to
+   `$(git rev-parse --git-dir)/model-router-handoff.md` (untracked) as well.
+4. **Hand back if you can, otherwise pick a new successor.** Run `check_usage.py` (all pools), then take the
+   first option that works:
+   1. **Hand back to an earlier session in the chain.** Try the **original session first** (the user's main
+      conversation), then the other earlier sessions, most recent first. One qualifies when:
+      - its pool has room: verdict `ok` **and** 5h used ≤ 50% (the margin stops sessions bouncing back and forth);
+      - `sys_session_get_info(session_id)` shows it not archived, with `runner_online: true`;
+      - for refusal-prone work, it is not a Claude session.
+
+      It already holds the history of the task, so a hand-back beats a fresh session.
+   2. **A new successor**: the `↳` fallback of the cell you were executing, if it is on another pool;
+      otherwise this table, matching the tier you were running at. Pick the first entry whose pool is `ok`:
 
    | Running out | 1st choice | 2nd | 3rd |
    |---|---|---|---|
@@ -235,13 +244,33 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
    For refusal-prone work (see "Refusal risk"), skip every Claude entry.
    If every pool is at `handoff`, don't switch: commit WIP, write the brief, and tell the user when the
    earliest pool resets (`resets` column). Never move to paid credits (†) without asking.
-5. **Launch it as a nested agent** in the same workspace, so the user can talk to it directly:
-   `sys_session_create(agent_id=<routed agent for that surface>, model=…, reasoning_effort=…,
-   placement="same_host", title="handoff: <task> (from <pool>)", message=<the brief + "continue from here;
-   run the model-router usage watchdog">)`. Use the `*-routed` agents (see "Surface → Omnigent agent") so the
-   successor also has this skill and watchdog. Don't create a separate worktree: it continues on the same branch.
-6. **Tell the user** in one short message: which pool ran low (numbers), the successor's title and tuple, the
-   branch and WIP commit. Then **stop editing** in this session so the two never touch the same files.
+5. **Do the transfer.**
+   - **Hand-back:** `sys_session_message(session_id=<that session>, message="[model-router hand-back] " + brief)`.
+     The user authorized this in their instructions. If the call fails, fall through to a new successor.
+   - **New successor:** create a nested agent in the same workspace, so the user can talk to it directly:
+     `sys_session_create(agent_id=<routed agent for that surface>, model=…, reasoning_effort=…,
+     placement="same_host", title="handoff: <task> (from <pool>)", message=<the brief + "continue from here;
+     run the model-router usage watchdog">)`. Use the `*-routed` agents (see "Surface → Omnigent agent") so the
+     successor also has this skill and watchdog. Don't create a separate worktree: it continues on the same
+     branch. **A nested agent can do this too.** Omnigent keeps nested agents as one flat family of
+     siblings under the original session, with no depth limit, so a successor's successor simply joins the
+     same family in the sidebar.
+6. **Tell the user** in one short message: which pool ran low (numbers), where the work went (the hand-back
+   session's title, or the new successor's title and tuple), the branch and WIP commit. Then **stop editing** in this
+   session so two sessions never touch the same files. Don't close or archive yourself: an earlier session may hand
+   back to you later.
+
+**The handoff chain.** Every brief carries the chain, one line per session that has worked on the
+task, oldest first: `<session_id> | <surface model@effort> | <pool> | <title>`. Get your own id from
+`sys_session_get_info()` (no arguments). Its `created_by_session_id` shows who started you, if the brief
+is missing. The first line is the original session.
+
+**Receiving a hand-back** (a user message starting `[model-router hand-back]`):
+1. Trust the brief and git over your memory of the task, because your context is out of date. Run `git status` and
+   `git log` and check that the tree builds.
+2. Run `check_usage.py --pool <yours>` to confirm you have room, then continue with the checklist.
+3. Restart the usage timer (`sys_timer_set(seconds=1200, repeat=true, …)`) and keep the chain in later briefs.
+4. Tell the user in one line that work is back in this session, so they know which session to talk to.
 
 Children you started keep running on their own pools. Before you hand off, check whether any of them
 are on the exhausted pool; let them finish their current step and say so in the brief.
