@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-12: use both Claude meters
+
+- Antigravity's "Claude and GPT models" meter (`ag-claude`) runs the same Opus/Sonnet 5.5 as Claude Pro and resets
+  whether used or not, so it is no longer only overflow. New `check_usage.py --claude-pick` chooses the meter for
+  background Claude work at effort ≤ high: `ag-claude` when it is `ok` and Claude Pro is at `warn`/`handoff`, an
+  Antigravity window resets within 90 min with ≥ 40% unused, or it has ≥ 20 points more room; otherwise `claude`.
+- Interactive sessions, nested agents, xhigh/max, Fable and Haiku stay on Claude Pro. The refusal-risk rule covers both meters.
+
 ## 2026-12-12: reuse sessions before creating them
 
 - Successor order: (1) hand back to an earlier chain session with `--room` (original first); (2) reuse an idle

@@ -62,6 +62,7 @@ python3 skills/refresh-model-router/scripts/score_tuples.py      # regenerate re
 python3 skills/refresh-model-router/scripts/build_domains.py     # regenerate domain grids from data/domains.json
 python3 skills/refresh-model-router/scripts/validate_router.py   # every cell is a known tuple; grids up to date
 python3 skills/model-router/scripts/check_usage.py               # quota per pool (ok / warn / handoff)
+python3 skills/model-router/scripts/check_usage.py --claude-pick # which Claude meter background work should use
 python3 omnigent/install.py                                      # re-install the Omnigent agents
 python3 -I skills/refresh-model-router/scripts/epoch_rank.py /tmp/epoch --since 2026-06-01   # pull and rank Epoch data
 ```

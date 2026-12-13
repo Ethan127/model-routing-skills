@@ -153,6 +153,9 @@ matter, then:
   rollout logs), fix the parser. Window lengths are read from the data (`window_minutes`, or names like `five_hour`, `Weekly`), so a new or
   changed window should just work. Confirm each window shows a sensible `length_min` in `--json`, and teach
   `length_from_name` any new naming.
+- Check `check_usage.py --claude-pick` prints a meter. If Antigravity changes which Claude models or efforts it
+  offers, update model-router's "Two meters for Claude" section (and the AG tuples). If the `ag-claude` meter
+  gains GPT models in `agy models`, add them as AG tuples: they draw on the same meter.
 - Spot-check reachability: every `AG` tuple must appear in `agy models`. Every `CX` model must be listed on
   learn.chatgpt.com/codex/models for Plus. No `CC` non-† cell may use a credits-only model.
 - Do a quick live smoke test of 1-2 changed tuples per surface with a trivial prompt (e.g. "reply OK"), and stop

@@ -31,7 +31,9 @@ snapshot, or a major model has shipped since, tell the user and suggest running 
    matches, it wins over the table.
 6. **Check pool health**: `python3 scripts/check_usage.py` (see "Usage watchdog"). If the picked
    tuple's pool is at `warn` or worse, use the cell's `↳` fallback (domain grids) or the fallback in
-   `references/categories.md`.
+   `references/categories.md`. For a background worker on a `CC` Opus/Sonnet cell at ≤ `high`, also run
+   `check_usage.py --claude-pick`: it may send the same model to Antigravity's Claude meter
+   (see "Two meters for Claude").
 7. **Dispatch** with Omnigent's native mechanisms (see "How to dispatch"), not terminal commands:
    a **subagent** if the user won't need to talk to it, a **nested agent** if they will.
 
@@ -181,12 +183,32 @@ There are four independent pools. Spreading work across them is the biggest thro
 | Claude Pro (`claude`) | Opus/Sonnet/Haiku 5.5 in Claude Code and the app | `check_usage.py` (reads Omnigent's Claude status capture) | code craft, refactors, frontend, writing |
 | ChatGPT Plus (`codex`) | Codex (Astra/Sol/Terra/Luna) and the ChatGPT app | `check_usage.py` (Codex logs) | reasoning, debugging, planning, math, bulk |
 | Google AI Pro, Gemini meter (`gemini`) | Neon/Carbon/Hydrogen in Antigravity and the Gemini app | `check_usage.py` (`agy usage`) | terminal, long context, docs, office, research |
-| Google AI Pro, Claude meter (`ag-claude`) | Opus/Sonnet 5.5 (≤ high) **inside Antigravity** | `check_usage.py` (`agy usage`) | **overflow for Claude** when Claude Pro runs dry |
+| Google AI Pro, Claude meter (`ag-claude`) | Opus/Sonnet 5.5 (≤ high) **inside Antigravity** | `check_usage.py` (`agy usage`) | **second Claude meter**: background Claude work (see below), and overflow when Claude Pro runs dry |
 
 - Before a large fan-out (≥5 workers or >1 hour of work), check the pools and spread workers across
   them. Same-tier substitutes are listed in `references/tuples.md` (tiers S/A/B/C/D).
 - When a pool is at `warn` (see "Usage watchdog"), send new Default/Cheap work to the fallbacks and keep the
   remaining headroom for Smart/SOTA work that needs that pool.
+
+### Two meters for Claude: use the Antigravity one too
+
+Google AI Pro's "Claude and GPT models" meter runs the same Opus and Sonnet 5.5 as Claude Pro, and it resets
+whether or not it was used. Don't leave it idle while Claude Pro does all the Claude work.
+
+**Before sending a background worker (a subagent) to a Claude Code Opus or Sonnet 5.5 cell (CC claude-opus-5-5 or claude-sonnet-5-5) at
+effort ≤ `high`**, run `python3 scripts/check_usage.py --claude-pick`. It prints the meter to use and why:
+- `claude`: run the cell as written (Claude Code on Claude Pro).
+- `ag-claude`: run the same model and effort in Antigravity instead: `antigravity-native-ui` with model
+  `claude-opus-5-5-<effort>` or `claude-sonnet-5-5-<effort>` (effort in the id, see "How to dispatch").
+- `none` (exit 20): neither Claude meter can take work; use the cell's ↳ fallback.
+
+It picks `ag-claude` when that meter is `ok` and Claude Pro is at `warn`/`handoff`, or an Antigravity window
+resets within 90 minutes with ≥ 40% unused ("use it or lose it"), or its tightest window has ≥ 20 points more
+room than Claude Pro's. Check once per fan-out, not per worker, and spread a large fan-out across both meters.
+
+Keep on Claude Pro: interactive sessions and nested agents (Claude Code is the better tool to talk to), `xhigh`/`max`
+cells and Fable (Antigravity can't run them), Haiku cells (cheap anyway), and quick helpers on your own harness's
+built-in subagent tool. The refusal-risk rule applies to both meters: they run the same models.
 
 ## Usage watchdog and vendor handoff (automatic)
 
@@ -344,7 +366,7 @@ this skill, the watchdog and these instructions built in. If `sys_agent_list` do
 |---|---|---|---|
 | `CC` cells | `claude-native-ui` (`58a1bc5bf0bba6d31ceeb7661f8d751c`) | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2` † | the effort (`low` … `max`) |
 | `CX` cells | `codex-native-ui` (`16a06503889b0c3034496821afd41b9e`) | `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` | the effort (`low` … `max`) |
-| `AG` cells | `antigravity-native-ui` (`db097e89797b66fb7e30699813ae09d2`) | **effort goes in the id**: `gemini-4-neon-high`, `gemini-4-carbon-high`, `gemini-4-hydrogen-medium`, `claude-opus-5-5-high`, … (`agy models` lists them) | omit |
+| `AG` cells | `antigravity-native-ui` (`db097e89797b66fb7e30699813ae09d2`) | **effort goes in the id**: `gemini-4-neon-high`, `gemini-4-carbon-high`, `gemini-4-hydrogen-medium`, `claude-opus-5-5-high`, … (`agy models` lists them). Also for `CC` Opus/Sonnet ≤ high cells when `--claude-pick` says `ag-claude` | omit |
 
 ```text
 # CX gpt-6.3-astra@high, as a child of the current session

@@ -38,6 +38,18 @@ Usage:
   check_usage.py --json          JSON for all pools
   check_usage.py --pool codex    one line; exit code 0 ok, 10 warn/unknown, 20 handoff
   check_usage.py --pool codex --room   exit 0 if the pool has room to take work back, else 1
+  check_usage.py --claude-pick   for background Claude work at <= high effort: prints `claude` (Claude Code
+                                 on Claude Pro) or `ag-claude` (same model in Antigravity); exit 0, or 20 if
+                                 neither meter can take work
+
+CLAUDE PICK. Google AI Pro's "Claude and GPT models" meter runs the same Opus/Sonnet as Claude Pro, and it
+resets whether or not it was used. For background Claude work (no xhigh/max, which Antigravity can't run),
+pick `ag-claude` when it is `ok` and any of these holds:
+  - Claude Pro is at `warn` or `handoff`;
+  - use it or lose it: an ag-claude window resets within LOSE_IT_MIN minutes with >= LOSE_IT_LEFT % unused
+    (and every ag-claude window has room for the work);
+  - clearly more room: its tightest window has >= MORE_ROOM points more left than Claude Pro's tightest.
+Otherwise `claude`. If Claude Pro is unusable and ag-claude is ok, `ag-claude`.
   Tunables (env): MODEL_ROUTER_CHECK_EVERY_MIN (20), MODEL_ROUTER_HANDOFF_TAKES_MIN (10)
 """
 import argparse
@@ -178,6 +190,38 @@ def pool_record(pool, windows, source, observed_at, extra=None):
     return rec
 
 
+LOSE_IT_MIN = 90     # ag-claude window resetting this soon ...
+LOSE_IT_LEFT = 40    # ... with at least this much unused -> use it first
+MORE_ROOM = 20       # percentage points of extra headroom that make ag-claude the better meter
+
+
+def slack(rec):
+    """Headroom of a pool's tightest window, in % left; None if unknown."""
+    known = [w for w in rec["windows"] if w["used_pct"] is not None]
+    return min(100.0 - w["used_pct"] for w in known) if known else None
+
+
+def claude_pick(cl, ag):
+    """Choose the meter for background Claude work at <= high effort. Returns (pool or None, reason)."""
+    cl_ok, ag_ok = cl["verdict"] == "ok", ag["verdict"] == "ok"
+    if not ag_ok:
+        if cl["verdict"] in ("ok", "warn"):
+            return "claude", f"ag-claude is {ag['verdict']}"
+        if cl["verdict"] == "unknown":
+            return "claude", "ag-claude unusable; Claude Pro usage unknown, watch it"
+        return None, f"claude is {cl['verdict']} and ag-claude is {ag['verdict']}"
+    if cl["verdict"] in ("warn", "handoff", "unknown"):
+        return "ag-claude", f"Claude Pro is {cl['verdict']}; ag-claude is ok"
+    for w in ag["windows"]:
+        r, u = w.get("resets_in_min"), w["used_pct"]
+        if r is not None and u is not None and r <= LOSE_IT_MIN and 100 - u >= LOSE_IT_LEFT and ag["room"]:
+            return "ag-claude", f"use it or lose it: ag-claude {w['window']} resets in {r:.0f} min with {100 - u:.0f}% unused"
+    sc, sa = slack(cl), slack(ag)
+    if sc is not None and sa is not None and sa >= sc + MORE_ROOM:
+        return "ag-claude", f"ag-claude has more room ({sa:.0f}% vs {sc:.0f}% left in the tightest window)"
+    return "claude", f"Claude Pro has room ({'?' if sc is None else f'{sc:.0f}'}% vs ag-claude {'?' if sa is None else f'{sa:.0f}'}% left)"
+
+
 def read_lines(path):
     if path.endswith(".zst"):
         try:
@@ -304,12 +348,16 @@ def main():
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--pool", choices=["claude", "codex", "gemini", "ag-claude"])
     ap.add_argument("--room", action="store_true", help="with --pool: exit 0 if the pool has room to take work back")
+    ap.add_argument("--claude-pick", action="store_true",
+                    help="print `claude` or `ag-claude`: the meter for background Claude work at <= high effort")
     a = ap.parse_args()
+    if a.claude_pick and a.pool:
+        ap.error("--claude-pick checks both Claude meters; don't combine it with --pool")
     history = load_history()
     pools = {}
     if a.pool in (None, "claude"):
         pools["claude"] = claude(history)
-    if a.pool in (None, "codex"):
+    if a.pool in (None, "codex") and not a.claude_pick:
         pools["codex"] = codex(history)
     if a.pool in (None, "gemini", "ag-claude"):
         for r in agy(history):
@@ -318,6 +366,10 @@ def main():
     seen = {(r["pool"], r["window"], r["used"], round(r["t"])) for r in history}
     save_history(history, [s for s in snapshots(pools) if (s["pool"], s["window"], s["used"], round(s["t"])) not in seen])
 
+    if a.claude_pick:
+        pick, why = claude_pick(pools["claude"], pools["ag-claude"])
+        print(f"{pick or 'none'}: {why}")
+        sys.exit(0 if pick else 20)
     if a.pool:
         r = pools[a.pool]
         worst = max(r["windows"], key=lambda w: RANK[w["verdict"]], default=None)

@@ -38,12 +38,16 @@ weekly quota, not API dollars. Two skills are bundled with this agent:
    vendor, and only then create a new nested agent. Hand back to an earlier session whenever `check_usage.py --pool <theirs> --room` says it has room again, using `sys_session_message`; the user authorizes this. If you receive a message
    starting `[model-router hand-back]`, resume the task from that brief. The user explicitly wants this to happen automatically so they are never left with a
    half-done change when a quota runs out.
-5. **Refusal risk: keep Claude off biology/chemistry/molecular work, cybersecurity, and safety- or bio-adjacent ML.**
+5. **Use both Claude meters.** Google AI Pro's Antigravity "Claude and GPT models" meter (`ag-claude`) runs the
+   same Opus/Sonnet as Claude Pro and resets whether used or not. Before sending background workers to Claude
+   Opus/Sonnet at effort ≤ high, run `check_usage.py --claude-pick`; if it says `ag-claude`, run them in Antigravity
+   (`antigravity-native-ui`, model `claude-opus-5-5-<effort>`). Interactive sessions, xhigh/max and Fable stay on Claude Pro.
+6. **Refusal risk: keep Claude off biology/chemistry/molecular work, cybersecurity, and safety- or bio-adjacent ML.**
    Claude (especially Fable and Opus) flags these far more than GPT or Gemini, even benign work like the user's
    CVAE molecular-generation project. Route such work to GPT or Gemini. If you are a Claude session and the whole
    project is in one of these areas, hand off at the start (see model-router's "Refusal risk"). If Claude flags
    something, don't retry it on Claude; hand off.
-6. **Paid credits need a yes first**: Claude Fable 5.2 (usage credits), Codex credits beyond Plus, Antigravity
+7. **Paid credits need a yes first**: Claude Fable 5.2 (usage credits), Codex credits beyond Plus, Antigravity
    overages (keep on Never). Never pass permission modes that skip approval. Never use API keys; make sure
    `ANTHROPIC_API_KEY` is unset if you ever have to call `claude` from a shell.
 
