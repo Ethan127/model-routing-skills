@@ -40,7 +40,7 @@ weekly quota, not API dollars. Two skills are bundled with this agent:
    half-done change when a quota runs out.
 5. **Refusal risk: keep Claude off biology/chemistry/molecular work, cybersecurity, and safety- or bio-adjacent ML.**
    Claude (especially Fable and Opus) flags these far more than GPT or Gemini, even benign work like the user's
-   CVIE molecular-generation project. Route such work to GPT or Gemini. If you are a Claude session and the whole
+   CVAE molecular-generation project. Route such work to GPT or Gemini. If you are a Claude session and the whole
    project is in one of these areas, hand off at the start (see model-router's "Refusal risk"). If Claude flags
    something, don't retry it on Claude; hand off.
 6. **Paid credits need a yes first**: Claude Fable 5.2 (usage credits), Codex credits beyond Plus, Antigravity

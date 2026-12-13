@@ -131,7 +131,7 @@ Per-tuple scores, token use and quota notes are in `references/tuples.md`.
 
 Claude models, **especially the newest and strongest (Fable 5.2, Opus 5.5)**, flag or refuse requests in
 some domains far more often than GPT or Gemini models, even clearly benign ones. The user's own example: the
-**CVIE molecular-generation project** (harmless) is unusable on Claude because it gets flagged as biology.
+**CVAE molecular-generation project** (harmless) is unusable on Claude because it gets flagged as biology.
 Treat these as **refusal-prone**:
 
 - **Biology and chemistry:** molecules, SMILES, proteins, DNA/RNA, genomics, docking, drug design,
