@@ -66,3 +66,9 @@ python3 skills/model-router/scripts/check_usage.py --claude-pick # which Claude 
 python3 omnigent/install.py                                      # re-install the Omnigent agents
 python3 -I skills/refresh-model-router/scripts/epoch_rank.py /tmp/epoch --since 2026-06-01   # pull and rank Epoch data
 ```
+
+## License
+
+Code and docs: [MIT](LICENSE). Third-party data keeps its own terms: `skills/model-router/data/epoch-eci-*.csv` is
+from [Epoch AI](https://epoch.ai/data) (CC BY 4.0), and benchmark figures in `data/tuples.csv` come from
+[Artificial Analysis](https://artificialanalysis.ai). See `skills/model-router/references/sources.md` for every source.
