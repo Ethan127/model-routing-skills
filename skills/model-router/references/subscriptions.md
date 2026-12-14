@@ -1,6 +1,6 @@
 # Subscriptions: what's reachable and how it's metered (snapshot 2026-12-12)
 
-The user pays for three ~$20/month plans, reimbursed by work. Inside a plan the marginal cost of a
+The user pays for three ~$20/month plans. Inside a plan the marginal cost of a
 token is zero; **the constraint is each plan's rolling 5-hour window and weekly cap.** Exact caps are
 not published for most surfaces, so use the in-product meters (`/usage`, `agy usage`, Codex status).
 

@@ -132,8 +132,8 @@ Per-tuple scores, token use and quota notes are in `references/tuples.md`.
 ## Refusal risk: keep Claude off biology, security and some ML
 
 Claude models, **especially the newest and strongest (Fable 5.2, Opus 5.5)**, flag or refuse requests in
-some domains far more often than GPT or Gemini models, even clearly benign ones. The user's own example: the
-**CVAE molecular-generation project** (harmless) is unusable on Claude because it gets flagged as biology.
+some domains far more often than GPT or Gemini models, even clearly benign ones. A harmless molecular-generation model, for example, can be unusable on Claude
+because it gets flagged as biology.
 Treat these as **refusal-prone**:
 
 - **Biology and chemistry:** molecules, SMILES, proteins, DNA/RNA, genomics, docking, drug design,
@@ -159,7 +159,7 @@ For refusal-prone work:
 
 ## Cost guard (subscription economics)
 
-The three subscriptions are flat-rate and reimbursed by work, so **tokens inside a plan cost nothing
+The three subscriptions are flat-rate, so **tokens inside a plan cost nothing
 extra. The scarce resource is each plan's 5-hour and weekly quota.** Optimize for "best result
 before a pool runs dry", not for API dollars.
 
@@ -168,7 +168,7 @@ before a pool runs dry", not for API dollars.
   - Codex credits beyond the Plus allowance.
   - Antigravity "AI Credit Overages". Keep this set to **Never**.
 
-  Check whether work reimburses usage credits as well as subscriptions. If the user declines, use that cell's fallback.
+  If the user declines, use that cell's fallback.
 - **Not reachable on these plans:** ChatGPT Pro-only models and the `ultra` effort; Gemini 4 Carbon in the Gemini app (it is
   only in Antigravity on AI Pro); Gemini Deep Think; Sora (discontinued). Never route to them.
 - **No API keys.** These subscriptions don't include API usage. Make sure `ANTHROPIC_API_KEY` is **unset**
@@ -355,18 +355,18 @@ Other mechanisms:
 
 ### Surface → Omnigent agent and arguments
 
-Look agents up by **name** with `sys_agent_list` (ids below were current on 2026-12-12). Skip any entry with
+Look agents up by **name** with `sys_agent_list` and use the id it returns. Skip any entry with
 `available_on_host: false`.
 
 Plain workers (subagents) use the built-in agents. Nested agents and handoff successors use the
 user's **routed agents** (`claude-routed`, `codex-routed`, `antigravity-routed`): the same harnesses with
 this skill, the watchdog and these instructions built in. If `sys_agent_list` doesn't show them, use the built-ins.
 
-| Cell | Agent name (id) | `model` | `reasoning_effort` |
+| Cell | Agent name | `model` | `reasoning_effort` |
 |---|---|---|---|
-| `CC` cells | `claude-native-ui` (`58a1bc5bf0bba6d31ceeb7661f8d751c`) | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2` † | the effort (`low` … `max`) |
-| `CX` cells | `codex-native-ui` (`16a06503889b0c3034496821afd41b9e`) | `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` | the effort (`low` … `max`) |
-| `AG` cells | `antigravity-native-ui` (`db097e89797b66fb7e30699813ae09d2`) | **effort goes in the id**: `gemini-4-neon-high`, `gemini-4-carbon-high`, `gemini-4-hydrogen-medium`, `claude-opus-5-5-high`, … (`agy models` lists them). Also for `CC` Opus/Sonnet ≤ high cells when `--claude-pick` says `ag-claude` | omit |
+| `CC` cells | `claude-native-ui` | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2` † | the effort (`low` … `max`) |
+| `CX` cells | `codex-native-ui` | `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` | the effort (`low` … `max`) |
+| `AG` cells | `antigravity-native-ui` | **effort goes in the id**: `gemini-4-neon-high`, `gemini-4-carbon-high`, `gemini-4-hydrogen-medium`, `claude-opus-5-5-high`, … (`agy models` lists them). Also for `CC` Opus/Sonnet ≤ high cells when `--claude-pick` says `ag-claude` | omit |
 
 ```text
 # CX gpt-6.3-astra@high, as a child of the current session

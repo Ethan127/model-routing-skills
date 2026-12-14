@@ -16,8 +16,8 @@ Format: one entry per line or short block:
 
 - avoid: every Claude tuple (`CC claude-*`, `AG claude-*`; worst: `claude-fable-5-2`, `claude-opus-5-5`) for **biology /
   chemistry / molecular** work, **cybersecurity**, and safety- or bio-adjacent **ML**. Use the GPT or Gemini side of the
-  cell instead. Why: Claude flags these far more than equivalent GPT/Gemini models, even when they are benign. The user's
-  **CVAE molecular-generation project** is unusable on Claude because it gets flagged as biology. Added 2026-12-12.
+  cell instead. Why: Claude flags these far more than equivalent GPT/Gemini models, even when they are benign. A harmless
+  molecular-generation project was unusable on Claude because it got flagged as biology. Added 2026-12-12.
   (Implemented as the "Refusal risk" rule in SKILL.md and the GPT/Gemini-only `security` row.)
 
 ## Policies

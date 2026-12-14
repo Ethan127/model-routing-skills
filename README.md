@@ -27,13 +27,32 @@ Epoch AI (ECI plus per-variant benchmark CSVs) and LMArena, plus official plan p
 - **Personal experience wins.** [`personal-overrides.md`](skills/model-router/references/personal-overrides.md)
   overrides the benchmark-derived table, and refreshes preserve it.
 
-## Install (Omnigent only)
+## Setup: Omnigent with automatic vendor cycling
+
+The goal: you work in one Omnigent chat, and when one subscription's quota is about to run out, the agent
+commits its work, hands the task to another vendor's model in a session next to yours, and hands it back
+once the first quota resets. You never get stuck halfway through a change.
 
 The skills are installed into **Omnigent only**, never into `~/.claude`, `~/.codex`, `~/.gemini` or
-`~/.agents`, so standalone Claude Code, Codex and Antigravity are unaffected:
+`~/.agents`, so standalone Claude Code, Codex and Antigravity are unaffected.
+
+### 1. Prerequisites
+
+- **[Omnigent](https://pypi.org/project/omnigent/)** with the Antigravity extra: `uv tool install "omnigent[antigravity]"`
+  (or run `omnigent setup` on an existing install).
+- **The three CLIs, each signed in with its subscription, not an API key:**
+  - `claude` (Claude Code) signed in with Claude Pro. Keep `ANTHROPIC_API_KEY` unset, or Claude Code bills the API instead.
+  - `codex` signed in with ChatGPT Plus.
+  - `agy` (Antigravity) signed in with Google AI Pro. In Antigravity's settings, set **AI Credit Overages** to **Never**.
+- `python3` (3.10+), `git`, and `zstd` (`brew install zstd`; Codex compresses older logs).
+- Work in a **git repository**: a handoff saves unfinished work as a WIP commit on a `handoff/<task>` branch.
+
+### 2. Install the routed agents
 
 ```bash
+git clone https://github.com/Ethan127/model-routing-skills && cd model-routing-skills
 python3 omnigent/install.py --default claude-routed
+omnigent server stop && omnigent server --background   # so the new default takes effect
 ```
 
 This registers three Omnigent agents: `claude-routed`, `codex-routed` and `antigravity-routed`. Each one is the
@@ -44,16 +63,46 @@ matching built-in `*-native-ui` agent (same harness, terminals and spawning) plu
 - both skills, bundled, so they can be invoked inside the session.
 
 `--default` makes `claude-routed` the agent a fresh New Chat starts on (`default_agent_name` in
-`~/.omnigent/config.yaml`; the old file is backed up and the change takes effect after the Omnigent server restarts).
-If the picker remembers an earlier choice, pick a `*-routed` agent once. **Re-run the installer after changing
-anything under `skills/`**, because the agents carry copies.
+`~/.omnigent/config.yaml`; the old file is backed up). If the New Chat picker remembers an earlier choice,
+pick a `*-routed` agent once. **Re-run the installer after changing anything under `skills/`**, because the
+agents carry copies. `--dry-run` shows what would be installed; `--only codex-routed` installs one agent.
 
-Usage data needs no setup in Omnigent:
-- **Claude Pro:** read from the status data Omnigent already captures in every Claude Code session.
-- **Codex:** read from its rollout logs.
+### 3. Check that usage can be read
+
+```bash
+python3 skills/model-router/scripts/check_usage.py
+```
+
+You should see four pools with numbers: `claude`, `codex`, `gemini` and `ag-claude` (Antigravity's
+"Claude and GPT models" meter). No extra setup is needed:
+- **Claude Pro:** read from the status data Omnigent captures in every Claude Code session. It shows
+  `unknown` until you've had at least one Claude Code turn inside Omnigent.
+- **Codex:** read from Codex's session logs; `unknown` until you've run one Codex turn.
 - **Antigravity:** read from `agy usage`.
 
-`scripts/claude_statusline_tap.py` exists only for standalone Claude Code outside Omnigent.
+A pool stuck at `unknown` still works, but the agent can't hand off *before* it runs out. Fix that first.
+(`scripts/claude_statusline_tap.py` exists only for standalone Claude Code outside Omnigent.)
+
+### 4. Use it
+
+Start a New Chat (it opens on `claude-routed`, or pick any `*-routed` agent) and work normally. For any
+task longer than ~15 minutes the agent:
+
+1. **Checks all pools** and sets an Omnigent timer to re-check its own pool every 20 minutes.
+2. **Judges each usage window by time, not just percentage**: burn rate vs. time to reset, for any window
+   length (5-hour, weekly, whatever the vendor uses). 90% used with 5 minutes to reset means keep going;
+   95% used with 4 hours to reset means switch.
+3. **Hands off on `handoff`:** finishes the current step, commits WIP, writes a brief
+   (`.git/model-router-handoff.md`), and continues the task in a **nested agent** on another vendor, next to
+   your session so you can talk to it. It tells you in one line which session now has the work.
+4. **Keeps sessions to a minimum:** it hands back to your original session as soon as that quota has room
+   again, reuses an existing handoff session for the same vendor before creating a new one, and archives
+   idle handoff sessions (reversibly) when the task is done.
+5. **Uses both Claude meters:** background Claude work goes to Antigravity's Claude meter when that meter has
+   more room, so it doesn't reset unused.
+
+If every pool is near empty, it stops at a clean commit and tells you when the first one resets. It never
+spends paid credits (Fable usage credits, Codex credits, Antigravity overages) without asking.
 
 ## Maintenance
 

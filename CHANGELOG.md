@@ -48,7 +48,7 @@
   Code session (`context_raw.json` → `rate_limits`). No change to `~/.claude/settings.json` is needed; the
   statusline tap is now only for standalone Claude Code.
 - New **Refusal risk** rule: biology/chemistry/molecular work, cybersecurity and safety- or bio-adjacent ML go to GPT/Gemini,
-  never Claude (Fable and Opus flag these most). This is the user's experience with the benign CVAE molecular-generation project.
+  never Claude (Fable and Opus flag these most). This holds even for clearly benign projects.
   - Claude sessions on such projects hand off at the start; a flagged request triggers a handoff, not a retry.
   - `security` row: Claude Opus/Fable → `CX gpt-6.3-astra` (+ `AG gemini-4-neon` panel at SOTA).
   - Added to `personal-overrides.md` and the Omnigent agents' `AGENTS.md`.
@@ -88,7 +88,7 @@
 - Open questions:
   - GPT-6.3 Astra has no Epoch scores yet.
   - Security, computer use and code review have no current independent benchmarks.
-  - It is unclear whether work reimburses Fable usage credits.
+  - Fable on Pro is billed to usage credits, so it always needs a go-ahead.
 
 ## 2026-12-12: Omnigent-native dispatch
 

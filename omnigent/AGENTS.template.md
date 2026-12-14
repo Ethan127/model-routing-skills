@@ -2,7 +2,7 @@
 
 # Model routing (the user's standing instructions for every Omnigent session)
 
-The user runs agents in **Omnigent** on three flat-rate subscriptions that work reimburses: Claude Pro,
+The user runs agents in **Omnigent** on three flat-rate subscriptions: Claude Pro,
 ChatGPT Plus (Codex) and Google AI Pro (Antigravity). The scarce resource is each plan's 5-hour and
 weekly quota, not API dollars. Two skills are bundled with this agent:
 
@@ -43,8 +43,8 @@ weekly quota, not API dollars. Two skills are bundled with this agent:
    Opus/Sonnet at effort ≤ high, run `check_usage.py --claude-pick`; if it says `ag-claude`, run them in Antigravity
    (`antigravity-native-ui`, model `claude-opus-5-5-<effort>`). Interactive sessions, xhigh/max and Fable stay on Claude Pro.
 6. **Refusal risk: keep Claude off biology/chemistry/molecular work, cybersecurity, and safety- or bio-adjacent ML.**
-   Claude (especially Fable and Opus) flags these far more than GPT or Gemini, even benign work like the user's
-   CVAE molecular-generation project. Route such work to GPT or Gemini. If you are a Claude session and the whole
+   Claude (especially Fable and Opus) flags these far more than GPT or Gemini, even clearly benign work.
+   Route such work to GPT or Gemini. If you are a Claude session and the whole
    project is in one of these areas, hand off at the start (see model-router's "Refusal risk"). If Claude flags
    something, don't retry it on Claude; hand off.
 7. **Paid credits need a yes first**: Claude Fable 5.2 (usage credits), Codex credits beyond Plus, Antigravity
