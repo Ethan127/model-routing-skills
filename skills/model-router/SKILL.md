@@ -5,7 +5,7 @@ description: Pick the best (surface, model, version, reasoning-effort) for a tas
 
 # Model router
 
-**Snapshot: 2026-12-12.** Model rankings change monthly. If today is more than ~6 weeks after the
+**Snapshot: 2026-12-18.** Model rankings change monthly. If today is more than ~6 weeks after the
 snapshot, or a major model has shipped since, tell the user and suggest running the
 `refresh-model-router` skill. Until then, use the table as is.
 
@@ -83,25 +83,25 @@ verification, move one rung up that subcategory's ladder (listed under each grid
 | 6 | `debug` Debugging & root cause | `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@high` | `CX gpt-6.3-astra@max` | `CC claude-fable-5-2@max` † |
 | 7 | `code-review` Code review / bug finding | `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh + CX gpt-6.3-astra@xhigh` | `CC claude-fable-5-2@max` † |
 | 8 | `tests` Test writing | `CX gpt-6.1-terra@high` | `CC claude-sonnet-5-5@high` | `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@high` † |
-| 9 | `frontend` Frontend, UI, web apps | `CC claude-sonnet-5-5@high` | `CC claude-sonnet-5-5@xhigh` | `CC claude-opus-5-5@max` | `CX gpt-6.3-astra@max` |
-| 10 | `terminal-devops` Shell, infra, CI/CD | `AG gemini-4-hydrogen@high` | `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh` | `AG gemini-4-carbon@high` |
-| 11 | `data-sql` SQL, Spark, notebooks, pipelines | `AG gemini-4-hydrogen@medium` | `AG gemini-4-hydrogen@high` | `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@high` † |
+| 9 | `frontend` Frontend, UI, web apps | `CC claude-sonnet-5-5@high` | `CC claude-sonnet-5-5@xhigh` | `CX gpt-6.3-astra@xhigh` | `CX gpt-6.3-astra@max` |
+| 10 | `terminal-devops` Shell, infra, CI/CD | `AG gemini-helium@high` | `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh` | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high` |
+| 11 | `data-sql` SQL, Spark, notebooks, pipelines | `AG gemini-helium@medium` | `AG gemini-helium@high` | `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@high` † |
 | 12 | `ml-research-eng` ML engineering & experiments | `CX gpt-6.1-terra@xhigh` | `CX gpt-6.2-sol@xhigh` | `CX gpt-6.3-astra@xhigh` | `CC claude-fable-5-2@xhigh` † |
 | 13 | `architecture` System design & tech planning | `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@high` | `CX gpt-6.3-astra@max + CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@max` † |
 | 14 | `security` Security review (authorized) | `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@high` | `CX gpt-6.3-astra@xhigh` | `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` |
 | 15 | `math` Math & proofs | `CX gpt-6.2-sol@high` | `CX gpt-6.2-sol@max` | `CX gpt-6.3-astra@max` | `CC claude-fable-5-2@max + CX gpt-6.3-astra@max` † |
 | 16 | `science` Science & technical reasoning | `CX gpt-6.2-sol@medium` | `CX gpt-6.2-sol@xhigh` | `CX gpt-6.3-astra@xhigh` | `CC claude-fable-5-2@max` † |
-| 17 | `professional-domain` Finance, legal, medical, strategy | `AG gemini-4-hydrogen@high` | `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max` † |
+| 17 | `professional-domain` Finance, legal, medical, strategy | `AG gemini-helium@high` | `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max` † |
 | 18 | `quick-facts` Closed-book factual answers | `AG gemini-4-hydrogen@medium` | `AG gemini-4-neon@medium` | `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@high` † |
 | 19 | `web-research` Web research & reports | `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@high` | `CG chatgpt-deep-research@- + GA gemini-deep-research@-` | `CC claude-fable-5-2@high` † |
-| 20 | `long-docs` Long-context synthesis (100k-1M) | `AG gemini-4-hydrogen@high` | `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh` | `AG gemini-4-carbon@high` |
+| 20 | `long-docs` Long-context synthesis (100k-1M) | `AG gemini-helium@high` | `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh` | `AG gemini-4-carbon@high` |
 | 21 | `doc-extraction` PDF/scan/table/chart extraction | `CX gpt-6.3-astra@low` | `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh` | `AG gemini-4-neon@xhigh + CC claude-fable-5-2@high` † |
-| 22 | `image-understanding` Screenshots, diagrams, video in | `AG gemini-4-hydrogen@medium` | `AG gemini-4-neon@medium` | `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@max` † |
+| 22 | `image-understanding` Screenshots, diagrams, video in | `AG gemini-helium@medium` | `AG gemini-4-neon@medium` | `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@max` † |
 | 23 | `longform-writing` Long-form writing & editing | `CC claude-sonnet-5-5@medium` | `CC claude-opus-5-5@high` | `AG gemini-4-neon@xhigh` | `AG gemini-4-carbon@high` |
 | 24 | `quick-writing` Emails, summaries, rewrites | `CC claude-haiku-5-5@medium` | `CC claude-sonnet-5-5@medium` | `CC claude-opus-5-5@high` | `AG gemini-4-carbon@high` |
 | 25 | `bulk-transform` Classify/extract/JSON at volume | `CX gpt-6-luna@medium` | `CC claude-haiku-5-5@high` | `CX gpt-6.2-sol@medium` | `CX gpt-6.3-astra@medium` |
 | 26 | `brainstorm` Ideation & thinking partner | `GA gemini-4-neon@low` | `GA gemini-4-neon@high` | `CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@high` † |
-| 27 | `office-artifacts` Slides, sheets, docs as files | `AG gemini-4-hydrogen@high` | `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh` | `AG gemini-4-carbon@high` |
+| 27 | `office-artifacts` Slides, sheets, docs as files | `AG gemini-helium@high` | `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh` | `AG gemini-4-carbon@high` |
 | 28 | `computer-use` Browser & desktop automation | `CC claude-sonnet-5-5@high` | `CC claude-opus-5-5@high` | `CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@high` † |
 | 29 | `image-gen` Image generation & editing | `GA nano-banana-3@-` | `CG chatgpt-images-2.6@-` | `CG chatgpt-images-2.6@- + GA nano-banana-3@-` | `CG chatgpt-images-2.6@-` |
 | 30 | `video-gen` Video generation | `GA gemini-omni-flash@-` | `FL gemini-omni-flash@-` | `FL gemini-omni-flash@-` | `FL gemini-omni-flash@-` |
@@ -111,15 +111,16 @@ Per-tuple scores, token use and quota notes are in `references/tuples.md`.
 
 ## Rules that apply everywhere
 
-- **Set effort explicitly.** Claude Code on Pro defaults to Opus 5.5@medium (AA 48). Opus@xhigh
-  is AA 58, a bigger jump than switching models. Never leave a Claude model at low or medium for
-  reasoning-heavy work: Sonnet 5.5@medium is AA 31.
+- **Set effort explicitly.** Claude Code on Pro defaults to Opus 5.5@medium (AA 45). Opus@xhigh
+  is AA 54, a bigger jump than switching models. Never leave a Claude model at low or medium for
+  reasoning-heavy work: Sonnet 5.5@medium is AA 28. (AA scores are Intelligence Index v5.1.)
 - **GPT-6.3 Astra is the best value on any of the three plans.** On Codex Plus it gets about the same
-  message allowance as GPT-6.2 Sol (18-150 vs 17-180 per 5h) while scoring 5-7 AA points higher at
-  medium through max (2 at low) on very few tokens. Prefer it over Sol unless you are rationing Codex messages.
-- **Claude's edge is code craft and fidelity**: MirrorCode #1-4, top-3 on WebDev, LMArena Vision #1,
-  and Fable leads Remote Labor and SimpleQA. Use it for refactors, frontend, UI and anything
-  long-horizon. **Gemini's edge** is terminal work, long context, professional and office deliverables, writing
+  message allowance as GPT-6.2 Sol (18-150 vs 17-180 per 5h) while scoring 6-8 AA points higher at
+  medium through max (3 at low) on very few tokens. It is also #1 on Epoch's ECI and on LMArena Text, Expert,
+  Hard Prompts and WebDev. Prefer it over Sol unless you are rationing Codex messages.
+- **Claude's edge is code craft and fidelity**: MirrorCode #1-4, WebDev #2-3 (GPT-6.3 Astra now leads by
+  ~120), LMArena Vision #1, and Fable leads Remote Labor and SimpleQA. Use it for refactors, routine UI work and
+  anything long-horizon; hard frontend work now goes to Astra. **Gemini's edge** is terminal work, long context, professional and office deliverables, writing
   preference (LMArena Text #1-3), video in and out, and games and planning.
 - **Cross-family checking.** For reviews, verification and high-stakes answers, use a different
   family from the one that produced the work.
@@ -182,7 +183,7 @@ There are four independent pools. Spreading work across them is the biggest thro
 |---|---|---|---|
 | Claude Pro (`claude`) | Opus/Sonnet/Haiku 5.5 in Claude Code and the app | `check_usage.py` (reads Omnigent's Claude status capture) | code craft, refactors, frontend, writing |
 | ChatGPT Plus (`codex`) | Codex (Astra/Sol/Terra/Luna) and the ChatGPT app | `check_usage.py` (Codex logs) | reasoning, debugging, planning, math, bulk |
-| Google AI Pro, Gemini meter (`gemini`) | Neon/Carbon/Hydrogen in Antigravity and the Gemini app | `check_usage.py` (`agy usage`) | terminal, long context, docs, office, research |
+| Google AI Pro, Gemini meter (`gemini`) | Neon/Carbon/Helium/Hydrogen in Antigravity; Helium and Neon in the Gemini app | `check_usage.py` (`agy usage`) | terminal, long context, docs, office, research |
 | Google AI Pro, Claude meter (`ag-claude`) | Opus/Sonnet 5.5 (≤ high) **inside Antigravity** | `check_usage.py` (`agy usage`) | **second Claude meter**: background Claude work (see below), and overflow when Claude Pro runs dry |
 
 - Before a large fan-out (≥5 workers or >1 hour of work), check the pools and spread workers across
@@ -292,7 +293,7 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
    |---|---|---|---|
    | `claude` (CC Opus/Sonnet) | `CX gpt-6.3-astra@high` | `AG claude-opus-5-5@high` (same family, ag-claude meter) | `AG gemini-4-neon@high` |
    | `codex` (CX Astra/Sol) | `CC claude-opus-5-5@xhigh` | `AG gemini-4-neon@high` | `AG claude-opus-5-5@high` |
-   | `gemini` (AG Neon/Carbon/Hydrogen) | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh` | `AG claude-opus-5-5@high` |
+   | `gemini` (AG Neon/Carbon/Helium/Hydrogen) | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh` | `AG claude-opus-5-5@high` |
    | `ag-claude` (AG Opus/Sonnet) | `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
 
    For refusal-prone work (see "Refusal risk"), skip every Claude entry.
@@ -376,7 +377,7 @@ this skill, the watchdog and these instructions built in. If `sys_agent_list` do
 |---|---|---|---|
 | `CC` cells | `claude-native-ui` | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2` † | the effort (`low` … `max`) |
 | `CX` cells | `codex-native-ui` | `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` | the effort (`low` … `max`) |
-| `AG` cells | `antigravity-native-ui` | **effort goes in the id**: `gemini-4-neon-high`, `gemini-4-carbon-high`, `gemini-4-hydrogen-medium`, `claude-opus-5-5-high`, … (`agy models` lists them). Also for `CC` Opus/Sonnet ≤ high cells when `--claude-pick` says `ag-claude` | omit |
+| `AG` cells | `antigravity-native-ui` | **effort goes in the id**: `gemini-4-neon-high`, `gemini-4-carbon-high`, `gemini-helium-medium`, `claude-opus-5-5-high`, … (`agy models` lists them). Also for `CC` Opus/Sonnet ≤ high cells when `--claude-pick` says `ag-claude` | omit |
 
 ```text
 # CX gpt-6.3-astra@high, as a child of the current session
@@ -419,7 +420,7 @@ codex exec review                                   # review the current diff; -
 # Antigravity (Google AI Pro). -p consumes the next argument as the prompt, so put every flag BEFORE -p.
 agy --model gemini-4-neon-high -p "TASK"
 agy --model claude-opus-5-5-high -p "TASK"         # Claude via the separate AG Claude meter
-agy --model gemini-4-hydrogen-medium --json-schema schema.json --output-format json -p "TASK"
+agy --model gemini-helium-medium --json-schema schema.json --output-format json -p "TASK"
 ```
 
 Quota: run `scripts/check_usage.py` (a read-only shell call, fine inside Omnigent too).

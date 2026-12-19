@@ -85,7 +85,7 @@ Fetch these pages and update `MR/references/subscriptions.md`. Use a web-fetch a
    - output tok/s
    - $/1M input and output
    - any component scores shown, e.g. FrontierCode-AA and Terminal-Bench
-   Also note the index version (it was v5.0.2). If the version changed, scores across versions are not comparable: re-collect *all* tuples, not just new ones.
+   Also note the index version (v5.1 since Dec 2026; it was v5.0.2). If the version changed, scores across versions are not comparable: re-collect *all* tuples, not just new ones.
 2. **AA capability indexes** (homepage: Finance, Strategy, Legal, Healthcare, Engineering, Economics), plus
    AA evaluations pages for GDP.pdf, MMMU-Pro and AA-LCR.
 3. **Epoch AI:** run
@@ -124,7 +124,7 @@ matter, then:
    Smart, at roughly ≤½ its cost proxy or a larger quota allowance. Among near-ties, prefer the pool that is
    least loaded across the other categories' Defaults.
 5. **Cheap** = acceptable quality (≥ ~70% of Default on the key benchmark) at the lowest burn, or the largest
-   message allowance (e.g. Luna or Terra on Codex, Haiku, Hydrogen).
+   message allowance (e.g. Luna or Terra on Codex, Haiku, Helium).
 6. **Fallback** for each cell = the best same-column tuple from a *different pool* (or family).
 7. Update the evidence numbers, notes and confidence. Then sync the primary tuples into the `MR/SKILL.md` table.
    Keep the row order and ids. If a category is added or renamed, change both files and the validator still

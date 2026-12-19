@@ -8,7 +8,7 @@ ChatGPT Plus + Google AI Pro** setup.
 | [`skills/model-router`](skills/model-router/SKILL.md) | **Fine-grained grids for the core domains** (40 subcategories across coding, ML research, literature and paper writing, each **Difficulty (routine/hard/frontier) × Cheap / Default / Smart / SOTA**), plus 30 general task categories × the same four columns. Each cell is a specific `surface model@effort` tuple with a fallback in another quota pool, plus quota-pool balancing, a cost guard, and dispatch instructions: **Omnigent native sessions first** (`claude-native-ui` / `codex-native-ui` / `antigravity-native-ui`, plus `polly` and `debby`), with terminal commands as a fallback. Says when to use a **subagent** (the user won't interact) and when a **nested agent** (the user will). Includes a **usage watchdog** (`scripts/check_usage.py`) and an automatic **vendor handoff** before a quota runs out. |
 | [`skills/refresh-model-router`](skills/refresh-model-router/SKILL.md) | The procedure (and scripts) to redo the research when new models or plan changes land: gather per-effort Artificial Analysis and Epoch AI data, re-check plans, re-decide every cell and domain ladder, validate, reinstall in Omnigent, publish. |
 
-**Snapshot: 2026-12-12.** The main sources are the Artificial Analysis Intelligence Index v5.0.2 (scored per effort level),
+**Snapshot: 2026-12-18.** The main sources are the Artificial Analysis Intelligence Index v5.1 (scored per effort level),
 Epoch AI (ECI plus per-variant benchmark CSVs) and LMArena, plus official plan pages. See
 [`sources.md`](skills/model-router/references/sources.md).
 

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-18: Gemini Helium, GPT-6.3 Astra evidence, AA Intelligence Index v5.1
+
+- **AA moved to Intelligence Index v5.1** (FrontierPhysics replaces CritPt v2; AutomationBench-AA 1.5; GDP.pdf v1.1), which
+  isn't comparable with v5.0.2, so all 62 tuples were re-collected per effort. Scores fell 2-5 points almost uniformly and the
+  order barely moved. Tier cut-offs moved from 62/57/50/40 to 58/53/46/35; only Astra@high (A→S) and Fable@medium (B→A) changed tier.
+- **New: Gemini Helium** (`AG gemini-helium@low|medium|high|xhigh`, Gemini meter; also in the Gemini app on AI Pro). It replaces
+  Hydrogen as Google's fast tier at the same price: AA 55/50/40/25 vs Hydrogen 50/47/36/22 at the same token use, ~250 tok/s.
+  - Hydrogen → Helium effort for effort in 6 general-table cells, the category fallbacks and 35 domain-ladder rungs.
+  - **Kept Hydrogen** in `quick-facts`, `lit.lookup` and `lit.verify`: Helium hallucinates more on AA-Omniscience (15.8% vs 8.7% at high).
+- **GPT-6.3 Astra evidence** (already routed since 2026-12-12): #1 Epoch ECI (174.7), ARC-AGI-2, FrontierMath T4; #1 LMArena Text,
+  Expert, Hard Prompts and WebDev (1942, +123 over Opus 5.5 Max).
+  - `frontend` Smart: `CC claude-opus-5-5@max` → `CX gpt-6.3-astra@xhigh`; SOTA fallback Fable@xhigh † → Opus@max. `code.frontend`
+    ladder: Astra leads the top three rungs (was Opus).
+  - `terminal-devops`: per-effort Terminal-Bench 4.1 puts Astra@xhigh first (66.7 on 24k tokens) and Sonnet@xhigh at only 56.6
+    (the old 65.2 was Sonnet@max). Smart Neon@xhigh → Astra@xhigh; SOTA Carbon@high → Astra@xhigh + Carbon@high panel;
+    Default fallback Sonnet@xhigh → Astra@high; Cheap fallback Terra@xhigh → Sol@high. `code.infra` ladder rebuilt the same way.
+  - Evidence lines refreshed for code.feature, code.algorithms, ml.theory, lit.ideate and professional-domain.
+- Codex on Plus: learn.chatgpt.com says Plus gets only "Light and Medium" Astra options, but Codex ran Astra@xhigh on Plus today;
+  that line describes the ChatGPT app. All Astra efforts kept.
+- `check_usage.py`: matches Antigravity meters on their first word (the docs now say "Claude models" instead of "Claude and GPT
+  models"), and says "window just started" instead of "window length unknown" early in a window.
+- Epoch ECI snapshot replaced with `data/epoch-eci-2026-12-18.csv`.
+- Open: Helium has no Epoch scores yet; AA's leaderboard intro text disagrees with its table; Antigravity caps Helium at 512K context (1M in the API).
+
+
 ## 2026-12-18: make handoffs work from Codex sessions without the user
 
 - `check_usage.py` explains a missing Claude reading: an expired Claude Code login stops `rate_limits` from being

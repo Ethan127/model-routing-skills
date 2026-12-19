@@ -1,4 +1,4 @@
-# Category breakdown (snapshot 2026-12-12)
+# Category breakdown (snapshot 2026-12-18; AA Intelligence Index v5.1)
 
 For each of the 30 categories: what it covers, the evidence behind the picks, and a **primary**
 and a **fallback** tuple per column. The fallback is in a *different quota pool* where possible,
@@ -20,7 +20,7 @@ Lead agent that plans, splits work, delegates to workers, integrates results, de
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.2-sol@medium` | `AG gemini-4-hydrogen@high` |
+| Cheap | `CX gpt-6.2-sol@medium` | `AG gemini-helium@high` |
 | Default | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh` |
 | Smart | `CX gpt-6.3-astra@xhigh` | `CC claude-opus-5-5@max` |
 | SOTA | `CC claude-fable-5-2@max` † | `CX gpt-6.3-astra@max` |
@@ -28,7 +28,7 @@ Lead agent that plans, splits work, delegates to workers, integrates results, de
 Evidence: AA puts GPT-6.3 Astra@high at 61 using 14k output tokens per task. Opus 5.5@xhigh scores 58 using 103k. RLI, the closest measure of long-horizon real work: Fable 5.2 0.412, then a big gap to Opus 5.5 at 0.212, GPT-6 Astra 0.208 and Gemini 4 Carbon 0.200. On APEX-Agents, Gemini 4 Carbon (0.842) and Neon (0.829) lead.
 Notes: if you are *already* the lead agent in a Claude Code session, stay there; don't hand
 orchestration to another CLI. Raise your own effort to xhigh for hard plans, and use this table for what you
-delegate. Confidence: medium (GPT-6.3 Astra shipped 2026-12-11; no RLI or Epoch score yet).
+delegate. Confidence: medium (GPT-6.3 Astra: #1 Epoch ECI 174.7 and #2 LMArena Agent Arena, but no RLI score yet).
 
 ### 2. `subagent-worker` — Delegated, well-specified subtasks
 A worker given a clear spec ("implement this function", "rename X across these files", "summarize these 5 files").
@@ -36,7 +36,7 @@ A worker given a clear spec ("implement this function", "rename X across these f
 | Column | Primary | Fallback |
 |---|---|---|
 | Cheap | `CX gpt-6.1-terra@high` | `CC claude-haiku-5-5@high` |
-| Default | `CX gpt-6.2-sol@high` | `AG gemini-4-hydrogen@high` |
+| Default | `CX gpt-6.2-sol@high` | `AG gemini-helium@high` |
 | Smart | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
 | SOTA | `CX gpt-6.3-astra@xhigh` | `CC claude-fable-5-2@high` † |
 
@@ -49,8 +49,8 @@ beats shelling out (no cold start, shared context); use `CC claude-sonnet-5-5@hi
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CC claude-haiku-5-5@medium` | `AG gemini-4-hydrogen@medium` |
-| Default | `CX gpt-6.2-sol@medium` | `AG gemini-4-hydrogen@high` |
+| Cheap | `CC claude-haiku-5-5@medium` | `AG gemini-helium@medium` |
+| Default | `CX gpt-6.2-sol@medium` | `AG gemini-helium@high` |
 | Smart | `CX gpt-6.3-astra@medium` | `CC claude-opus-5-5@high` |
 | SOTA | `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@medium` † |
 
@@ -63,7 +63,7 @@ Writing new functionality in an existing codebase, end to end, with tests passin
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.2-sol@medium` | `AG gemini-4-hydrogen@high` |
+| Cheap | `CX gpt-6.2-sol@medium` | `AG gemini-helium@high` |
 | Default | `CC claude-sonnet-5-5@xhigh` | `CX gpt-6.3-astra@high` |
 | Smart | `CX gpt-6.3-astra@xhigh` | `CC claude-opus-5-5@xhigh` |
 | SOTA | `CC claude-fable-5-2@xhigh` † | `CX gpt-6.3-astra@max` |
@@ -95,7 +95,7 @@ Failing tests, prod incidents, flaky behaviour, "why is this slow".
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.2-sol@high` | `AG gemini-4-hydrogen@high` |
+| Cheap | `CX gpt-6.2-sol@high` | `AG gemini-helium@high` |
 | Default | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh` |
 | Smart | `CX gpt-6.3-astra@max` | `AG gemini-4-neon@xhigh` |
 | SOTA | `CC claude-fable-5-2@max` † | `CX gpt-6.3-astra@max` |
@@ -108,7 +108,7 @@ PR review, pre-merge audits, "find bugs in this change".
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.2-sol@high` | `AG gemini-4-hydrogen@high` |
+| Cheap | `CX gpt-6.2-sol@high` | `AG gemini-helium@high` |
 | Default | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh` |
 | Smart | `CC claude-opus-5-5@xhigh + CX gpt-6.3-astra@xhigh` | `AG gemini-4-neon@xhigh` |
 | SOTA | `CC claude-fable-5-2@max` † | `CC claude-opus-5-5@xhigh + CX gpt-6.3-astra@xhigh` |
@@ -137,34 +137,34 @@ React/HTML/CSS, components, styling, visual polish, small web apps.
 |---|---|---|
 | Cheap | `CC claude-sonnet-5-5@high` | `AG claude-sonnet-5-5@high` |
 | Default | `CC claude-sonnet-5-5@xhigh` | `CX gpt-6.3-astra@high` |
-| Smart | `CC claude-opus-5-5@max` | `CX gpt-6.3-astra@xhigh` |
-| SOTA | `CX gpt-6.3-astra@max` | `CC claude-fable-5-2@xhigh` † |
+| Smart | `CX gpt-6.3-astra@xhigh` | `CC claude-opus-5-5@max` |
+| SOTA | `CX gpt-6.3-astra@max` | `CC claude-opus-5-5@max` |
 
-Evidence: WD (Dec 10) ranks GPT-6.3 Astra Max 1829, Opus 5.5 Max 1817, Fable 5.2 xHigh 1815, GPT-6.2 Astra Max 1772 and Sonnet 5.5 xHigh 1772. The top three are within noise of each other.
+Evidence: WD (Dec 18) ranks GPT-6.3 Astra Max 1942, Opus 5.5 Max 1819, Fable 5.2 xHigh 1818, GPT-6.2 Astra Max 1777, Sonnet 5.5 xHigh 1771 and Helium xHigh 1755. Astra's lead grew from 12 to 123 points, so it takes Smart (was Opus@max). Sonnet keeps Cheap/Default: cheap, and Claude's UI craft at lower effort has no newer counter-evidence.
 
 ### 10. `terminal-devops` — Shell, infra, CI/CD, DevOps
 Shell scripting, Docker/K8s, CI pipelines, cloud CLIs, environment setup, sysadmin.
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `AG gemini-4-hydrogen@high` | `CX gpt-6.1-terra@xhigh` |
-| Default | `AG gemini-4-neon@high` | `CC claude-sonnet-5-5@xhigh` |
-| Smart | `AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@xhigh` |
-| SOTA | `AG gemini-4-carbon@high` | `AG gemini-4-neon@xhigh` |
+| Cheap | `AG gemini-helium@high` | `CX gpt-6.2-sol@high` |
+| Default | `AG gemini-4-neon@high` | `CX gpt-6.3-astra@high` |
+| Smart | `CX gpt-6.3-astra@xhigh` | `AG gemini-4-neon@xhigh` |
+| SOTA | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high` | `AG gemini-4-neon@xhigh` |
 
-Evidence: TB4.1 ranks Carbon 66.2, Sonnet 65.2, Neon 65.2, Astra 63.6, Fable 61.6, Sol 60.1, Opus 59.1, Terra 56.6 and Hydrogen 55.1. This is one of the few categories where Google leads.
+Evidence: TB4.1 per effort (AA v5.1) ranks Astra@xhigh 66.7 (24k tokens), Astra@max and Carbon@high 66.2 (134k tokens), Sonnet@max and Neon@xhigh 65.2, Astra@high 64.1, Neon@high 63.6, Helium@xhigh 61.6, Helium@high and Sol@high 58.1. Sonnet@xhigh scores only 56.6 (the old 65.2 was its max effort), so it no longer backs up Default. Neon keeps Default to spare the Codex pool; Astra and Carbon tie at the top, so SOTA is a panel.
 
 ### 11. `data-sql` — Data engineering, SQL, Spark, notebooks
 SQL, PySpark/Databricks, dataframes, pipelines, data cleaning, exploratory analysis.
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `AG gemini-4-hydrogen@medium` | `CX gpt-6.1-terra@high` |
-| Default | `AG gemini-4-hydrogen@high` | `CX gpt-6.2-sol@high` |
+| Cheap | `AG gemini-helium@medium` | `CX gpt-6.1-terra@high` |
+| Default | `AG gemini-helium@high` | `CX gpt-6.2-sol@high` |
 | Smart | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
 | SOTA | `CC claude-fable-5-2@high` † | `CX gpt-6.3-astra@xhigh` |
 
-Evidence: on Epoch's DTBench, Hydrogen@high, Fable 5.2 and Neon@high tie at 0.987, ahead of Opus@max (0.982) and 6.2 Astra@xhigh (0.960). Hydrogen gets there cheaply and fast. Beyond that, the general coding signals from #4 apply.
+Evidence: on Epoch's DTBench, Hydrogen@high, Fable 5.2 and Neon@high tie at 0.987 (Helium, its successor at the same price and higher AA score at every effort, is not on DTBench yet), ahead of Opus@max (0.982) and 6.2 Astra@xhigh (0.960). Hydrogen gets there cheaply and fast. Beyond that, the general coding signals from #4 apply.
 Confidence: medium. DTBench is near saturation.
 
 ### 12. `ml-research-eng` — ML engineering & experiments
@@ -172,7 +172,7 @@ Training loops, eval harnesses, debugging models, post-training, research code.
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.1-terra@xhigh` | `AG gemini-4-hydrogen@xhigh` |
+| Cheap | `CX gpt-6.1-terra@xhigh` | `AG gemini-helium@xhigh` |
 | Default | `CX gpt-6.2-sol@xhigh` | `CC claude-opus-5-5@xhigh` |
 | Smart | `CX gpt-6.3-astra@xhigh` | `CC claude-opus-5-5@xhigh` |
 | SOTA | `CC claude-fable-5-2@xhigh` † | `CX gpt-6.3-astra@max` |
@@ -199,7 +199,7 @@ Threat modelling, auditing code for vulnerabilities, CTF-style analysis (authori
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.2-sol@high` | `AG gemini-4-hydrogen@high` |
+| Cheap | `CX gpt-6.2-sol@high` | `AG gemini-helium@high` |
 | Default | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
 | Smart | `CX gpt-6.3-astra@xhigh` | `AG gemini-4-neon@xhigh` |
 | SOTA | `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@max` |
@@ -217,7 +217,7 @@ Competition/research math, proofs, derivations, quantitative modelling.
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.2-sol@high` | `AG gemini-4-hydrogen@xhigh` |
+| Cheap | `CX gpt-6.2-sol@high` | `AG gemini-helium@xhigh` |
 | Default | `CX gpt-6.2-sol@max` | `AG gemini-4-neon@high` |
 | Smart | `CX gpt-6.3-astra@max` | `AG gemini-4-neon@xhigh` |
 | SOTA | `CC claude-fable-5-2@max + CX gpt-6.3-astra@max` † | `CX gpt-6.3-astra@max` |
@@ -235,7 +235,7 @@ Physics, chemistry, biology and engineering reasoning, paper-level technical que
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.2-sol@medium` | `AG gemini-4-hydrogen@high` |
+| Cheap | `CX gpt-6.2-sol@medium` | `AG gemini-helium@high` |
 | Default | `CX gpt-6.2-sol@xhigh` | `AG gemini-4-neon@high` |
 | Smart | `CX gpt-6.3-astra@xhigh` | `AG gemini-4-carbon@high` |
 | SOTA | `CC claude-fable-5-2@max` † | `CX gpt-6.3-astra@max` |
@@ -250,7 +250,7 @@ Professional analysis: financial models, contract review, medical literature, po
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `AG gemini-4-hydrogen@high` | `CX gpt-6.2-sol@high` |
+| Cheap | `AG gemini-helium@high` | `CX gpt-6.2-sol@high` |
 | Default | `AG gemini-4-neon@high` | `CX gpt-6.3-astra@high` |
 | Smart | `AG gemini-4-neon@xhigh` | `CC claude-opus-5-5@max` |
 | SOTA | `CC claude-fable-5-2@max` † | `AG gemini-4-neon@xhigh` |
@@ -259,7 +259,7 @@ Evidence:
 - AA capability indexes (rank and score):
   - Fable 5.2: #1 in Strategy, Healthcare, Engineering and Economics; #2 in Finance and Legal.
   - Gemini 4 Neon: #1 in Finance (65) and Legal (64); #2 in the rest.
-  - Carbon and Opus: #3-4. Hydrogen@xhigh: #5-8. GPT-6.3 Astra is not yet indexed.
+  - Carbon and Opus: #3-4. Hydrogen@xhigh: #5-8. GPT-6.3 Astra@max (v5.1): Finance #3, Strategy #3, Legal #4, Healthcare #3, Engineering #2, Economics #2. Helium@xhigh would sit about #3-4 (not on the homepage tables).
 - APEX-Agents (Epoch): Carbon 0.842, Neon 0.829.
 
 For humans in the app, use `GA gemini-4-neon@high`. Not a substitute for a licensed professional.
@@ -276,7 +276,8 @@ Short questions answered from model knowledge, without browsing.
 | Smart | `CX gpt-6.3-astra@high` | `AG gemini-4-carbon@high` |
 | SOTA | `CC claude-fable-5-2@high` † | `CX gpt-6.3-astra@high` |
 
-Evidence: on SQA, Fable 5.2 scores 0.94, then 6.2 Astra 0.785, Carbon 0.777, Neon 0.752, Opus 0.722, Hydrogen 0.709, 6.2 Sol 0.708, Sonnet 0.465 and Haiku 0.238. Fable is in a class of its own.
+Evidence: on SQA, Fable 5.2 scores 0.94, then 6.2 Astra 0.785, Carbon 0.777, 6.3 Astra 0.764, Neon 0.752, Opus 0.722, Hydrogen 0.709, 6.2 Sol 0.708, Sonnet 0.465 and Haiku 0.238. Fable is in a class of its own.
+Hydrogen stays in Cheap rather than Helium: Helium@medium hallucinates more on AA-Omniscience (19.9% vs 12.5%).
 **Rule: never use Haiku, Sonnet or Luna for closed-book facts.** If the fact matters, turn on search, which moves the task to #19.
 
 ### 19. `web-research` — Web research & research reports
@@ -301,7 +302,7 @@ Reading 100k-1M tokens (books, big specs, many files, transcripts) and reasoning
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `AG gemini-4-hydrogen@high` | `CX gpt-6.2-sol@high` |
+| Cheap | `AG gemini-helium@high` | `CX gpt-6.2-sol@high` |
 | Default | `AG gemini-4-neon@high` | `CX gpt-6.3-astra@high` |
 | Smart | `AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@xhigh` |
 | SOTA | `AG gemini-4-carbon@high` | `AG gemini-4-neon@xhigh` |
@@ -317,7 +318,7 @@ Turning PDFs, scans, invoices, tables and charts into structured data or faithfu
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CX gpt-6.3-astra@low` | `AG gemini-4-hydrogen@medium` |
+| Cheap | `CX gpt-6.3-astra@low` | `AG gemini-helium@medium` |
 | Default | `AG gemini-4-neon@high` | `CX gpt-6.3-astra@medium` |
 | Smart | `CX gpt-6.3-astra@xhigh` | `AG gemini-4-neon@xhigh` |
 | SOTA | `AG gemini-4-neon@xhigh + CC claude-fable-5-2@high` † | `AG gemini-4-neon@xhigh` |
@@ -334,7 +335,7 @@ Reading screenshots, UI mocks, whiteboard photos, diagrams, plots; also video un
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `AG gemini-4-hydrogen@medium` | `CC claude-haiku-5-5@high` |
+| Cheap | `AG gemini-helium@medium` | `CC claude-haiku-5-5@high` |
 | Default | `AG gemini-4-neon@medium` | `CX gpt-6.3-astra@medium` |
 | Smart | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@high` |
 | SOTA | `CC claude-fable-5-2@max` † | `AG gemini-4-neon@xhigh` |
@@ -349,7 +350,7 @@ Essays, docs, blog posts, narratives, substantial edits for voice and structure.
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `CC claude-sonnet-5-5@medium` | `AG gemini-4-hydrogen@high` |
+| Cheap | `CC claude-sonnet-5-5@medium` | `AG gemini-helium@high` |
 | Default | `CC claude-opus-5-5@high` | `AG gemini-4-neon@high` |
 | Smart | `AG gemini-4-neon@xhigh` | `AG claude-opus-5-5@high` |
 | SOTA | `AG gemini-4-carbon@high` | `CC claude-fable-5-2@high` † |
@@ -377,7 +378,7 @@ Hundreds to thousands of items: labelling, entity extraction, normalization, sch
 |---|---|---|
 | Cheap | `CX gpt-6-luna@medium` | `CC claude-haiku-5-5@medium` |
 | Default | `CC claude-haiku-5-5@high` | `CX gpt-6-luna@high` |
-| Smart | `CX gpt-6.2-sol@medium` | `AG gemini-4-hydrogen@medium` |
+| Smart | `CX gpt-6.2-sol@medium` | `AG gemini-helium@medium` |
 | SOTA | `CX gpt-6.3-astra@medium` | `AG gemini-4-neon@medium` |
 
 Subscription quotas count *messages*, so **batch 50-200 items per call.** GPT-6 Luna has the largest
@@ -401,7 +402,7 @@ Producing finished deliverables: decks, models in spreadsheets, formatted report
 
 | Column | Primary | Fallback |
 |---|---|---|
-| Cheap | `AG gemini-4-hydrogen@high` | `CC claude-sonnet-5-5@high` |
+| Cheap | `AG gemini-helium@high` | `CC claude-sonnet-5-5@high` |
 | Default | `AG gemini-4-neon@high` | `CC claude-sonnet-5-5@xhigh` |
 | Smart | `AG gemini-4-neon@xhigh` | `CC claude-opus-5-5@xhigh` |
 | SOTA | `AG gemini-4-carbon@high` | `CC claude-fable-5-2@high` † |

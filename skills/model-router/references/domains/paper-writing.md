@@ -16,7 +16,7 @@ Writing research papers. Prose quality evidence is human preference (LMArena, No
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `AG gemini-4-hydrogen@high`<br>↳ `CC claude-sonnet-5-5@medium` | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh` |
+| **routine** | `AG gemini-helium@high`<br>↳ `CC claude-sonnet-5-5@medium` | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh` |
 | **hard** | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-neon@high`<br>↳ `CC claude-opus-5-5@xhigh` | `CC claude-opus-5-5@xhigh`<br>↳ `AG gemini-4-carbon@high` | `CC claude-fable-5-2@high` †<br>↳ `AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh` |
 | **frontier** | `AG gemini-4-neon@high`<br>↳ `CC claude-opus-5-5@xhigh` | `CC claude-opus-5-5@xhigh`<br>↳ `AG gemini-4-carbon@high` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@high` †<br>↳ `AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh` |
 
@@ -24,7 +24,7 @@ Evidence: LMArena Expert / Writing categories (Carbon, Opus, Neon lead). Confide
 
 <details><summary>Full ladder (cheapest → best)</summary>
 
-0. `AG gemini-4-hydrogen@high` ↳ `CC claude-sonnet-5-5@medium`
+0. `AG gemini-helium@high` ↳ `CC claude-sonnet-5-5@medium`
 1. `CC claude-opus-5-5@medium` ↳ `AG gemini-4-neon@medium`
 2. `CC claude-opus-5-5@high` ↳ `AG gemini-4-neon@high`
 3. `AG gemini-4-neon@high` ↳ `CC claude-opus-5-5@xhigh`
@@ -43,17 +43,17 @@ Evidence: LMArena Expert / Writing categories (Carbon, Opus, Neon lead). Confide
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `CC claude-sonnet-5-5@medium`<br>↳ `AG gemini-4-hydrogen@medium` | `AG gemini-4-hydrogen@high`<br>↳ `CC claude-sonnet-5-5@high` | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
+| **routine** | `CC claude-sonnet-5-5@medium`<br>↳ `AG gemini-helium@medium` | `AG gemini-helium@high`<br>↳ `CC claude-sonnet-5-5@high` | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
 | **hard** | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-neon@high`<br>↳ `AG claude-opus-5-5@high` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
 | **frontier** | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-neon@high`<br>↳ `AG claude-opus-5-5@high` | `AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@xhigh` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
 
-Evidence: LMArena Writing/Lit & Expert: Carbon > Opus 5.5 ~ Neon; Hydrogen@xhigh strong for its cost (Expert 1538). Confidence: medium.
+Evidence: LMArena Writing/Lit & Expert: Carbon > Opus 5.5 ~ Neon; Helium@xhigh strong for its cost (Expert 1533). Confidence: medium.
 
 <details><summary>Full ladder (cheapest → best)</summary>
 
-0. `CC claude-haiku-5-5@medium` ↳ `AG gemini-4-hydrogen@medium`
-1. `CC claude-sonnet-5-5@medium` ↳ `AG gemini-4-hydrogen@medium`
-2. `AG gemini-4-hydrogen@high` ↳ `CC claude-sonnet-5-5@high`
+0. `CC claude-haiku-5-5@medium` ↳ `AG gemini-helium@medium`
+1. `CC claude-sonnet-5-5@medium` ↳ `AG gemini-helium@medium`
+2. `AG gemini-helium@high` ↳ `CC claude-sonnet-5-5@high`
 3. `CC claude-opus-5-5@medium` ↳ `AG gemini-4-neon@medium`
 4. `CC claude-opus-5-5@high` ↳ `AG gemini-4-neon@high`
 5. `AG gemini-4-neon@high` ↳ `AG claude-opus-5-5@high`
@@ -70,8 +70,8 @@ Evidence: LMArena Writing/Lit & Expert: Carbon > Opus 5.5 ~ Neon; Hydrogen@xhigh
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `CC claude-haiku-5-5@medium`<br>↳ `AG gemini-4-hydrogen@medium` | `CC claude-sonnet-5-5@medium`<br>↳ `AG gemini-4-hydrogen@medium` | `AG gemini-4-hydrogen@high`<br>↳ `CC claude-sonnet-5-5@high` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
-| **hard** | `AG gemini-4-hydrogen@high`<br>↳ `CC claude-sonnet-5-5@high` | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
+| **routine** | `CC claude-haiku-5-5@medium`<br>↳ `AG gemini-helium@medium` | `CC claude-sonnet-5-5@medium`<br>↳ `AG gemini-helium@medium` | `AG gemini-helium@high`<br>↳ `CC claude-sonnet-5-5@high` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
+| **hard** | `AG gemini-helium@high`<br>↳ `CC claude-sonnet-5-5@high` | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
 | **frontier** | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-neon@high`<br>↳ `AG claude-opus-5-5@high` | `AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@xhigh` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
 
 Evidence: As paper.draft. Confidence: medium.
@@ -85,7 +85,7 @@ Ladder: same as `paper.draft` (floors [0, 2, 4]).
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `AG gemini-4-hydrogen@high`<br>↳ `CC claude-sonnet-5-5@high` | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
+| **routine** | `AG gemini-helium@high`<br>↳ `CC claude-sonnet-5-5@high` | `CC claude-opus-5-5@medium`<br>↳ `AG gemini-4-neon@medium` | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
 | **hard** | `CC claude-opus-5-5@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-neon@high`<br>↳ `AG claude-opus-5-5@high` | `AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@xhigh` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
 | **frontier** | `AG gemini-4-neon@high`<br>↳ `AG claude-opus-5-5@high` | `AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@xhigh` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` | `AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@xhigh` |
 
@@ -126,7 +126,7 @@ Evidence: Coding signals (as code.small-change). Overleaf MCP lives in the Claud
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `CX gpt-6.1-terra@high`<br>↳ `AG gemini-4-hydrogen@medium` | `AG gemini-4-hydrogen@high`<br>↳ `CX gpt-6.2-sol@medium` | `CC claude-sonnet-5-5@high`<br>↳ `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@max`<br>↳ `CC claude-opus-5-5@max` |
+| **routine** | `CX gpt-6.1-terra@high`<br>↳ `AG gemini-helium@medium` | `AG gemini-helium@high`<br>↳ `CX gpt-6.2-sol@medium` | `CC claude-sonnet-5-5@high`<br>↳ `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@max`<br>↳ `CC claude-opus-5-5@max` |
 | **hard** | `CC claude-sonnet-5-5@high`<br>↳ `CX gpt-6.2-sol@high` | `CC claude-sonnet-5-5@xhigh`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@high`<br>↳ `CC claude-opus-5-5@high` | `CX gpt-6.3-astra@max`<br>↳ `CC claude-opus-5-5@max` |
 | **frontier** | `CC claude-sonnet-5-5@xhigh`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@high`<br>↳ `CC claude-opus-5-5@high` | `CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@xhigh` | `CX gpt-6.3-astra@max`<br>↳ `CC claude-opus-5-5@max` |
 
@@ -134,8 +134,8 @@ Evidence: Plotting code (coding signals) + visual judgment (LMArena WebDev/Visio
 
 <details><summary>Full ladder (cheapest → best)</summary>
 
-0. `CX gpt-6.1-terra@high` ↳ `AG gemini-4-hydrogen@medium`
-1. `AG gemini-4-hydrogen@high` ↳ `CX gpt-6.2-sol@medium`
+0. `CX gpt-6.1-terra@high` ↳ `AG gemini-helium@medium`
+1. `AG gemini-helium@high` ↳ `CX gpt-6.2-sol@medium`
 2. `CC claude-sonnet-5-5@high` ↳ `CX gpt-6.2-sol@high`
 3. `CC claude-sonnet-5-5@xhigh` ↳ `AG gemini-4-neon@high`
 4. `CX gpt-6.3-astra@high` ↳ `CC claude-opus-5-5@high`
@@ -152,7 +152,7 @@ Evidence: Plotting code (coding signals) + visual judgment (LMArena WebDev/Visio
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `CX gpt-6.2-sol@medium`<br>↳ `AG gemini-4-hydrogen@xhigh` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `CX gpt-6.2-sol@max`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@max`<br>↳ `AG gemini-4-neon@xhigh` |
+| **routine** | `CX gpt-6.2-sol@medium`<br>↳ `AG gemini-helium@xhigh` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `CX gpt-6.2-sol@max`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@max`<br>↳ `AG gemini-4-neon@xhigh` |
 | **hard** | `CX gpt-6.2-sol@max`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh`<br>↳ `AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max + CX gpt-6.3-astra@max` †<br>↳ `CX gpt-6.3-astra@max` |
 | **frontier** | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh`<br>↳ `AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@max`<br>↳ `AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max + CX gpt-6.3-astra@max` †<br>↳ `CX gpt-6.3-astra@max` |
 
@@ -167,7 +167,7 @@ Ladder: same as `ml.theory` (floors [0, 2, 3]).
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `AG gemini-4-hydrogen@high`<br>↳ `CX gpt-6.2-sol@high` | `AG gemini-4-neon@medium`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` |
+| **routine** | `AG gemini-helium@high`<br>↳ `CX gpt-6.2-sol@high` | `AG gemini-4-neon@medium`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` |
 | **hard** | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@high + AG gemini-4-neon@high`<br>↳ `CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@max` †<br>↳ `CX gpt-6.3-astra@max + AG gemini-4-carbon@high + CC claude-opus-5-5@max` |
 | **frontier** | `CX gpt-6.3-astra@high + AG gemini-4-neon@high`<br>↳ `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high`<br>↳ `CC claude-opus-5-5@max + AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high + CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max` †<br>↳ `CX gpt-6.3-astra@max + AG gemini-4-carbon@high + CC claude-opus-5-5@max` |
 
@@ -175,7 +175,7 @@ Evidence: LMArena Expert (Carbon, Opus, Neon), reasoning (AA). Real venues use ~
 
 <details><summary>Full ladder (cheapest → best)</summary>
 
-0. `AG gemini-4-hydrogen@high` ↳ `CX gpt-6.2-sol@high`
+0. `AG gemini-helium@high` ↳ `CX gpt-6.2-sol@high`
 1. `AG gemini-4-neon@medium` ↳ `CX gpt-6.3-astra@medium`
 2. `CX gpt-6.3-astra@high` ↳ `AG gemini-4-neon@high`
 3. `AG gemini-4-neon@xhigh` ↳ `CC claude-opus-5-5@xhigh`

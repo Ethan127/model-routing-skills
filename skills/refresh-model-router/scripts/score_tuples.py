@@ -5,7 +5,7 @@ Each row of tuples.csv is one (surface, model-version, effort) tuple. This scrip
   cost_proxy  = output tokens per AA Intelligence Index task x API output price
                 (a relative "how hard does this burn quota" number, in USD per AA task)
   value       = AA index points per cost_proxy dollar
-  tier        = S >=62, A 57-61, B 50-56, C 40-49, D <40 (AA Intelligence Index v5.x)
+  tier        = S >=58, A 53-57, B 46-52, C 35-45, D <35 (AA Intelligence Index v5.1; v5.0.2 used 62/57/50/40)
 
 Usage: python3 score_tuples.py [--snapshot YYYY-MM-DD]
 """
@@ -21,7 +21,7 @@ OUT = ROOT / "references" / "tuples.md"
 def tier(idx):
     if idx is None:
         return "-"
-    for cut, name in ((62, "S"), (57, "A"), (50, "B"), (40, "C")):
+    for cut, name in ((58, "S"), (53, "A"), (46, "B"), (35, "C")):
         if idx >= cut:
             return name
     return "D"

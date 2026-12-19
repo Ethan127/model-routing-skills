@@ -16,7 +16,7 @@ Machine-learning research projects (incl. interpretability). Evidence: WeirdML v
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `CX gpt-6.2-sol@medium`<br>↳ `AG gemini-4-hydrogen@high` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `AG gemini-4-neon@high`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@max + CC claude-opus-5-5@xhigh`<br>↳ `AG gemini-4-neon@xhigh` |
+| **routine** | `CX gpt-6.2-sol@medium`<br>↳ `AG gemini-helium@high` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `AG gemini-4-neon@high`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@max + CC claude-opus-5-5@xhigh`<br>↳ `AG gemini-4-neon@xhigh` |
 | **hard** | `AG gemini-4-neon@high`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@max` †<br>↳ `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` |
 | **frontier** | `AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@max` | `CX gpt-6.3-astra@max + CC claude-opus-5-5@xhigh`<br>↳ `AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max` †<br>↳ `CX gpt-6.3-astra@max + AG gemini-4-neon@xhigh` |
 
@@ -24,7 +24,7 @@ Evidence: LMArena Life/Physical/Social science: Neon xHigh 1534, Fable 5.2 1530,
 
 <details><summary>Full ladder (cheapest → best)</summary>
 
-0. `CX gpt-6.2-sol@medium` ↳ `AG gemini-4-hydrogen@high`
+0. `CX gpt-6.2-sol@medium` ↳ `AG gemini-helium@high`
 1. `CX gpt-6.2-sol@high` ↳ `AG gemini-4-neon@medium`
 2. `AG gemini-4-neon@high` ↳ `CX gpt-6.3-astra@medium`
 3. `CX gpt-6.3-astra@high` ↳ `AG gemini-4-neon@high`
@@ -43,7 +43,7 @@ Evidence: LMArena Life/Physical/Social science: Neon xHigh 1534, Fable 5.2 1530,
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `CX gpt-6.1-terra@high`<br>↳ `AG gemini-4-hydrogen@high` | `CX gpt-6.2-sol@high`<br>↳ `CC claude-sonnet-5-5@high` | `CX gpt-6.2-sol@xhigh`<br>↳ `CC claude-sonnet-5-5@xhigh` | `CX gpt-6.3-astra@max`<br>↳ `CC claude-opus-5-5@max` |
+| **routine** | `CX gpt-6.1-terra@high`<br>↳ `AG gemini-helium@high` | `CX gpt-6.2-sol@high`<br>↳ `CC claude-sonnet-5-5@high` | `CX gpt-6.2-sol@xhigh`<br>↳ `CC claude-sonnet-5-5@xhigh` | `CX gpt-6.3-astra@max`<br>↳ `CC claude-opus-5-5@max` |
 | **hard** | `CX gpt-6.2-sol@xhigh`<br>↳ `CC claude-sonnet-5-5@xhigh` | `CX gpt-6.3-astra@high`<br>↳ `CC claude-opus-5-5@high` | `CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@high` | `CC claude-fable-5-2@xhigh` †<br>↳ `CX gpt-6.3-astra@max` |
 | **frontier** | `CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@high` | `CX gpt-6.3-astra@xhigh`<br>↳ `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@max`<br>↳ `CC claude-opus-5-5@max` | `CC claude-fable-5-2@xhigh` †<br>↳ `CX gpt-6.3-astra@max` |
 
@@ -51,7 +51,7 @@ Evidence: WeirdML v3: Fable@xhigh .725, GPT-6 Astra .601, 6.1 Sol .562, Opus@xhi
 
 <details><summary>Full ladder (cheapest → best)</summary>
 
-0. `CX gpt-6.1-terra@high` ↳ `AG gemini-4-hydrogen@high`
+0. `CX gpt-6.1-terra@high` ↳ `AG gemini-helium@high`
 1. `CX gpt-6.2-sol@high` ↳ `CC claude-sonnet-5-5@high`
 2. `CX gpt-6.2-sol@xhigh` ↳ `CC claude-sonnet-5-5@xhigh`
 3. `CX gpt-6.3-astra@high` ↳ `CC claude-opus-5-5@high`
@@ -85,7 +85,7 @@ Ladder: same as `code.debug` (floors [1, 2, 4]).
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `CX gpt-6.2-sol@medium`<br>↳ `AG gemini-4-hydrogen@high` | `CC claude-sonnet-5-5@high`<br>↳ `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@medium`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh`<br>↳ `CC claude-opus-5-5@max` |
+| **routine** | `CX gpt-6.2-sol@medium`<br>↳ `AG gemini-helium@high` | `CC claude-sonnet-5-5@high`<br>↳ `CX gpt-6.2-sol@high` | `CX gpt-6.3-astra@medium`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh`<br>↳ `CC claude-opus-5-5@max` |
 | **hard** | `CX gpt-6.3-astra@medium`<br>↳ `AG gemini-4-neon@high` | `CC claude-sonnet-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@high` | `CX gpt-6.3-astra@high`<br>↳ `CC claude-opus-5-5@xhigh` | `CC claude-fable-5-2@xhigh` †<br>↳ `CX gpt-6.3-astra@max` |
 | **frontier** | `CX gpt-6.3-astra@high`<br>↳ `CC claude-opus-5-5@xhigh` | `CC claude-opus-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@xhigh` | `CX gpt-6.3-astra@xhigh`<br>↳ `CC claude-opus-5-5@max` | `CC claude-fable-5-2@xhigh` †<br>↳ `CX gpt-6.3-astra@max` |
 
@@ -100,7 +100,7 @@ Ladder: same as `code.feature` (floors [1, 3, 5]).
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `AG gemini-4-hydrogen@medium`<br>↳ `CX gpt-6.1-terra@high` | `AG gemini-4-hydrogen@high`<br>↳ `CX gpt-6.2-sol@medium` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@max` |
+| **routine** | `AG gemini-helium@medium`<br>↳ `CX gpt-6.1-terra@high` | `AG gemini-helium@high`<br>↳ `CX gpt-6.2-sol@medium` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `CX gpt-6.3-astra@xhigh + AG gemini-4-neon@xhigh`<br>↳ `CC claude-opus-5-5@max` |
 | **hard** | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `AG gemini-4-neon@high`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `CC claude-fable-5-2@max` †<br>↳ `CX gpt-6.3-astra@max` |
 | **frontier** | `AG gemini-4-neon@high`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `AG gemini-4-neon@xhigh`<br>↳ `CX gpt-6.3-astra@xhigh` | `CC claude-fable-5-2@max` †<br>↳ `CX gpt-6.3-astra@max` |
 
@@ -108,8 +108,8 @@ Evidence: DTBench (Hydrogen/Neon/Fable ~.987), CritPt, LMArena science category 
 
 <details><summary>Full ladder (cheapest → best)</summary>
 
-0. `AG gemini-4-hydrogen@medium` ↳ `CX gpt-6.1-terra@high`
-1. `AG gemini-4-hydrogen@high` ↳ `CX gpt-6.2-sol@medium`
+0. `AG gemini-helium@medium` ↳ `CX gpt-6.1-terra@high`
+1. `AG gemini-helium@high` ↳ `CX gpt-6.2-sol@medium`
 2. `CX gpt-6.2-sol@high` ↳ `AG gemini-4-neon@medium`
 3. `AG gemini-4-neon@high` ↳ `CX gpt-6.3-astra@medium`
 4. `CX gpt-6.3-astra@high` ↳ `AG gemini-4-neon@high`
@@ -153,15 +153,15 @@ Evidence: No interp benchmark; ML-engineering (WeirdML) + science reasoning. Too
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `CX gpt-6.2-sol@medium`<br>↳ `AG gemini-4-hydrogen@xhigh` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `CX gpt-6.2-sol@max`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@max`<br>↳ `AG gemini-4-neon@xhigh` |
+| **routine** | `CX gpt-6.2-sol@medium`<br>↳ `AG gemini-helium@xhigh` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `CX gpt-6.2-sol@max`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@max`<br>↳ `AG gemini-4-neon@xhigh` |
 | **hard** | `CX gpt-6.2-sol@max`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh`<br>↳ `AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max + CX gpt-6.3-astra@max` †<br>↳ `CX gpt-6.3-astra@max` |
 | **frontier** | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@high` | `CX gpt-6.3-astra@xhigh`<br>↳ `AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@max`<br>↳ `AG gemini-4-neon@xhigh` | `CC claude-fable-5-2@max + CX gpt-6.3-astra@max` †<br>↳ `CX gpt-6.3-astra@max` |
 
-Evidence: FrontierMath T1-3: Fable 1.00, GPT-6.x .975-.986, Neon .960, Opus .960; T4: 6.2 Astra/Fable/6.1 Sol 1.00, Neon .976, 6.2 Sol .951 at ~$0.40/task proxy. Confidence: high.
+Evidence: FrontierMath T1-3: Fable 1.00, 6.3 Astra .994, GPT-6.x .975-.986, Neon .960; T4: 6.3/6.2 Astra, Fable, 6.1 Sol 1.00; FrontierMath Erdos: 6.3 Astra 31% vs Fable 3%. 6.2 Sol is the value pick at ~$0.40/task. Confidence: high.
 
 <details><summary>Full ladder (cheapest → best)</summary>
 
-0. `CX gpt-6.2-sol@medium` ↳ `AG gemini-4-hydrogen@xhigh`
+0. `CX gpt-6.2-sol@medium` ↳ `AG gemini-helium@xhigh`
 1. `CX gpt-6.2-sol@high` ↳ `AG gemini-4-neon@medium`
 2. `CX gpt-6.2-sol@max` ↳ `AG gemini-4-neon@high`
 3. `CX gpt-6.3-astra@high` ↳ `AG gemini-4-neon@high`
@@ -179,9 +179,9 @@ Evidence: FrontierMath T1-3: Fable 1.00, GPT-6.x .975-.986, Neon .960, Opus .960
 
 | Difficulty | Cheap | Default | Smart | SOTA |
 |---|---|---|---|---|
-| **routine** | `AG gemini-4-hydrogen@medium`<br>↳ `CX gpt-6.1-terra@high` | `AG gemini-4-hydrogen@high`<br>↳ `CX gpt-6.2-sol@medium` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `AG gemini-4-carbon@high`<br>↳ `AG gemini-4-neon@xhigh` |
-| **hard** | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `AG gemini-4-neon@high`<br>↳ `CC claude-sonnet-5-5@xhigh` | `CC claude-sonnet-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@high` | `AG gemini-4-carbon@high`<br>↳ `AG gemini-4-neon@xhigh` |
-| **frontier** | `AG gemini-4-neon@high`<br>↳ `CC claude-sonnet-5-5@xhigh` | `CC claude-sonnet-5-5@xhigh`<br>↳ `CX gpt-6.3-astra@high` | `AG gemini-4-neon@xhigh`<br>↳ `CX gpt-6.3-astra@xhigh` | `AG gemini-4-carbon@high`<br>↳ `AG gemini-4-neon@xhigh` |
+| **routine** | `AG gemini-helium@medium`<br>↳ `CX gpt-6.1-terra@high` | `AG gemini-helium@high`<br>↳ `CX gpt-6.2-sol@medium` | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high`<br>↳ `AG gemini-4-neon@xhigh` |
+| **hard** | `CX gpt-6.2-sol@high`<br>↳ `AG gemini-4-neon@medium` | `AG gemini-4-neon@high`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high`<br>↳ `AG gemini-4-neon@xhigh` |
+| **frontier** | `AG gemini-4-neon@high`<br>↳ `CX gpt-6.3-astra@medium` | `CX gpt-6.3-astra@high`<br>↳ `AG gemini-4-neon@xhigh` | `CX gpt-6.3-astra@xhigh`<br>↳ `AG gemini-4-carbon@high` | `CX gpt-6.3-astra@xhigh + AG gemini-4-carbon@high`<br>↳ `AG gemini-4-neon@xhigh` |
 
 Evidence: As code.infra (Terminal-Bench 4.1). The Runpod plugin/skills live in the Claude harness: prefer CC when the job uses them. Confidence: medium.
 Ladder: same as `code.infra` (floors [0, 2, 3]).

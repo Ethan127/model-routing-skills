@@ -180,7 +180,8 @@ def assess(pool, name, used, resets_at, length_min, observed_at, history):
             rates.append(used / elapsed)
     if not rates:
         v = "handoff" if used >= FALLBACK_HANDOFF else "warn" if used >= FALLBACK_WARN else "ok"
-        w.update(verdict=v, why=f"fixed thresholds (window length unknown): {used:.0f}% used")
+        reason = "window just started, no burn rate yet" if length_min else "window length unknown"
+        w.update(verdict=v, why=f"fixed thresholds ({reason}): {used:.0f}% used")
         return w
     rate = max(rates)
     w["rate_pct_per_min"] = round(rate, 3)
@@ -342,8 +343,9 @@ def agy(history):
             "gemini" if meter.lower().startswith("gemini") else "ag-claude",
             name, used, iso_to_ts(reset), length_from_name(label), obs, history))
     res = []
-    for pool, label in (("gemini", "Gemini Models"), ("ag-claude", "Claude and GPT models")):
-        ws = next((v for k, v in meters.items() if k.lower() == label.lower()), [])
+    # Match on the leading word: Antigravity has called the second meter both "Claude and GPT models" and "Claude models".
+    for pool, label, word in (("gemini", "Gemini Models", "gemini"), ("ag-claude", "Claude and GPT models", "claude")):
+        ws = next((v for k, v in meters.items() if k.lower().split()[0] == word), [])
         src = f"agy usage ({label})" + ("" if obs == NOW else f", cached {(NOW - obs) / 60:.0f} min ago")
         res.append(pool_record(pool, ws, src, obs))
     return res
