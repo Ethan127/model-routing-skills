@@ -382,7 +382,25 @@ def claude(history):
                    assess("claude", "seven_day", d.get("weekly_pct"), d.get("weekly_resets_at"), 10080, obs, history)]
         if any(w["used_pct"] is not None for w in windows):
             return pool_record("claude", windows, "claude_statusline_tap cache", obs)
-    return pool_record("claude", [], "no Claude Code session has reported usage yet (any Omnigent Claude session will); or /usage", None)
+    return pool_record("claude", [], _claude_unknown_reason(), None)
+
+
+def _claude_unknown_reason():
+    """Say why Claude usage is missing. Claude Code sends `rate_limits` only when it sees a valid Claude.ai
+    subscription login; with an expired or misclassified login, sessions still run but report no usage."""
+    has_capture = bool(_omnigent_claude_captures())
+    try:
+        status = subprocess.run(["claude", "auth", "status", "--text"], capture_output=True, text=True,
+                                timeout=15, env={k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        status = ""
+    if re.search(r"expired|log in again|not logged in", status, re.I):
+        return ("Claude Code's login has expired, so it reports no plan usage (sessions may still run). "
+                "Ask the user to run `claude auth login --claudeai` in a terminal, then start a new Claude session")
+    if has_capture:
+        return ("Claude sessions report no rate_limits: Claude Code doesn't see a Pro/Max login. "
+                "Ask the user to check `claude auth status --text` and run `claude auth login --claudeai`")
+    return "no Claude Code session has reported usage yet (any Omnigent Claude session will); or /usage"
 
 
 def snapshots(pools):

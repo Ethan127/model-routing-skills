@@ -80,7 +80,8 @@ You should see four pools with numbers: `claude`, `codex`, `gemini` and `ag-clau
 - **Codex:** read from Codex's session logs; `unknown` until you've run one Codex turn.
 - **Antigravity:** read from `agy usage`.
 
-A pool stuck at `unknown` still works, but the agent can't hand off *before* it runs out. Fix that first.
+If `claude` stays `unknown` with "login has expired", run `claude auth login --claudeai`: Claude Code only reports plan
+usage for a valid subscription login, even though sessions keep running on an expired one. A pool stuck at `unknown` still works, but the agent can't hand off *before* it runs out. Fix that first.
 (`scripts/claude_statusline_tap.py` exists only for standalone Claude Code outside Omnigent.)
 
 ### 4. Use it

@@ -2,6 +2,9 @@
 
 ## 2026-12-18: make handoffs work from Codex sessions without the user
 
+- `check_usage.py` explains a missing Claude reading: an expired Claude Code login stops `rate_limits` from being
+  reported while sessions keep running. It now says to run `claude auth login --claudeai`.
+
 - `check_usage.py` no longer crashes in Codex's workspace-write sandbox: history falls back to the temp dir, and
   `agy usage` readings are cached so a sandboxed run (no network) can use one up to 45 min old.
 - Codex sessions are told to run `check_usage.py` with sandbox escalation.

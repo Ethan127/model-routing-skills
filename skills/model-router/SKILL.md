@@ -242,7 +242,8 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
 - `ok`: carry on.
 - `warn`: send new delegated work to other pools; finish your current subtask; check again after it.
 - `handoff`: start the handoff now, at the next safe point (never mid-edit).
-- `unknown`: treat as `warn` for long tasks. **In Codex**, run `check_usage.py` with sandbox escalation (it reads
+- `unknown`: treat as `warn` for long tasks. If `claude` is `unknown` and the reason says the login expired, tell the user once (they must run
+  `claude auth login --claudeai`); Claude sessions keep working, but can't see their own usage until then. **In Codex**, run `check_usage.py` with sandbox escalation (it reads
   `agy usage` over the network and writes its history outside the workspace); in the no-network sandbox, Antigravity's pools
   read as `unknown` unless an unsandboxed run cached a reading in the last 45 minutes. The script never crashes in the sandbox. (Inside Omnigent this is rare: Claude usage comes from the status
   data Omnigent captures in every Claude Code session, and Codex/Gemini from their own logs and `agy usage`.)
