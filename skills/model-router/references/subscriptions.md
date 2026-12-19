@@ -56,6 +56,9 @@ not published for most surfaces, so use the in-product meters (`/usage`, `agy us
 - `agy models` listed: gemini-4-neon-{low,medium,high,xhigh}, gemini-4-carbon-{low,medium,high},
   gemini-helium-{low,medium,high,xhigh} (added 2026-12-18), gemini-4-hydrogen-{low,medium,high,xhigh},
   gemini-pro-orchestrator{,-neon} (no -argon on 2026-12-18),
+- Smoke-tested OK on 2026-12-18: `agy --model gemini-helium-low -p` replied "OK Gemini Helium". Through Omnigent
+  (`antigravity-native-ui`, `model="gemini-helium-low"`) the model id was accepted, but the session stopped at
+  Antigravity's one-time "Do you trust the contents of this project?" prompt for the workspace: answer it once per folder.
   claude-opus-5-5-{low,medium,high}, claude-sonnet-5-5-{low,medium,high}.
 - Smoke-tested OK on 2026-12-12: `codex exec -m gpt-6.3-astra -c model_reasoning_effort=low`,
   `agy --model gemini-4-hydrogen-low -p`, `agy --model claude-sonnet-5-5-low -p`,
