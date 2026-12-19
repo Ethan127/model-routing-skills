@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-18: make handoffs work from Codex sessions without the user
+
+- `check_usage.py` no longer crashes in Codex's workspace-write sandbox: history falls back to the temp dir, and
+  `agy usage` readings are cached so a sandboxed run (no network) can use one up to 45 min old.
+- Codex sessions are told to run `check_usage.py` with sandbox escalation.
+- Successor choice: if no target pool reads `ok`, take the first `unknown` one instead of running the own pool dry.
+- Antigravity successors start in manual approval mode, so `CC`/`CX` successors come first (the `claude` row now
+  starts with `CX gpt-6.3-astra@high`), and an `AG` successor must warn the user it will ask for approvals.
+
 ## 2026-12-12: use both Claude meters
 
 - Antigravity's "Claude and GPT models" meter (`ag-claude`) runs the same Opus/Sonnet 5.5 as Claude Pro and resets

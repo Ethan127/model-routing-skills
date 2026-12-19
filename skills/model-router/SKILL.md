@@ -242,7 +242,9 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
 - `ok`: carry on.
 - `warn`: send new delegated work to other pools; finish your current subtask; check again after it.
 - `handoff`: start the handoff now, at the next safe point (never mid-edit).
-- `unknown`: treat as `warn` for long tasks. (Inside Omnigent this is rare: Claude usage comes from the status
+- `unknown`: treat as `warn` for long tasks. **In Codex**, run `check_usage.py` with sandbox escalation (it reads
+  `agy usage` over the network and writes its history outside the workspace); in the no-network sandbox, Antigravity's pools
+  read as `unknown` unless an unsandboxed run cached a reading in the last 45 minutes. The script never crashes in the sandbox. (Inside Omnigent this is rare: Claude usage comes from the status
   data Omnigent captures in every Claude Code session, and Codex/Gemini from their own logs and `agy usage`.)
 
 **Handoff protocol** (do all steps, then stop working in this session):
@@ -264,7 +266,14 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
       `handoff:`, are on a pool that is `ok`, and pass the checks below. If several qualify, prefer the one whose
       tuple is closest to the successor you would pick from the table.
    3. **Only then create a new nested agent**: the `↳` fallback of the cell you were executing, if it is on
-      another pool; otherwise this table, matching the tier you were running at. Pick the first entry whose pool is `ok`:
+      another pool; otherwise this table, matching the tier you were running at. Pick the first entry whose pool is `ok`.
+      **If none is `ok`, pick the first one that is `unknown`** (usually it just can't be read from where you are),
+      never one at `warn` or `handoff`. Running your own pool to zero is worse than trying a pool you can't see.
+
+      **Antigravity (`AG`) successors need the user.** Omnigent starts a created Antigravity session in its manual
+      approval mode (it refuses the mode that skips approval), so it stops to ask before running commands. Claude
+      Code and Codex successors inherit your automatic mode and keep going. That is why the table lists `CC`/`CX` first.
+      If you must create an `AG` successor, say in your message to the user that it will ask them for approvals.
 
    **Checks for reusing a session** (all must hold; `sys_session_get_info(session_id)`):
    - not archived, `runner_online: true`, and `status` is not `running`. Never interrupt a session in the middle of a turn.
@@ -280,7 +289,7 @@ Antigravity → `gemini`, or `ag-claude` when your model is `claude-*`.
 
    | Running out | 1st choice | 2nd | 3rd |
    |---|---|---|---|
-   | `claude` (CC Opus/Sonnet) | `AG claude-opus-5-5@high` (same family, ag-claude meter) | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |
+   | `claude` (CC Opus/Sonnet) | `CX gpt-6.3-astra@high` | `AG claude-opus-5-5@high` (same family, ag-claude meter) | `AG gemini-4-neon@high` |
    | `codex` (CX Astra/Sol) | `CC claude-opus-5-5@xhigh` | `AG gemini-4-neon@high` | `AG claude-opus-5-5@high` |
    | `gemini` (AG Neon/Carbon/Hydrogen) | `CX gpt-6.3-astra@high` | `CC claude-opus-5-5@xhigh` | `AG claude-opus-5-5@high` |
    | `ag-claude` (AG Opus/Sonnet) | `CC claude-opus-5-5@xhigh` | `CX gpt-6.3-astra@high` | `AG gemini-4-neon@high` |

@@ -29,13 +29,15 @@ weekly quota, not API dollars. Two skills are bundled with this agent:
 4. **Watch usage and hand off before limits.** Your quota pool is **{{POOL}}**. At the start of a long task,
    run `python3 {{SKILLS_DIR}}/model-router/scripts/check_usage.py`, then set
    `sys_timer_set(seconds=1200, repeat=true, note="model-router usage check")`. On each firing, after
-   the current atomic step, run `check_usage.py --pool <your pool>` (exit 0 ok, 10 warn/unknown, 20 handoff). The verdict already accounts for each
+   the current atomic step, run `check_usage.py --pool <your pool>` (exit 0 ok, 10 warn/unknown, 20 handoff).
+   In Codex, request sandbox escalation for `check_usage.py` runs: without network it can't read Antigravity's usage. The verdict already accounts for each
    window's length, reset time and burn rate, so trust it over raw percentages.
    On `handoff`, follow the model-router **handoff protocol** without asking: commit WIP on a branch, write
    the brief, start a successor **nested agent** on another vendor's pool, tell the user in one short message,
    then stop editing. **Reuse before creating** (the user wants few sessions on screen): first hand back to an
    earlier session in the handoff chain (the original session first), then reuse an idle `handoff:` sibling on the needed
-   vendor, and only then create a new nested agent. Hand back to an earlier session whenever `check_usage.py --pool <theirs> --room` says it has room again, using `sys_session_message`; the user authorizes this. If you receive a message
+   vendor, and only then create a new nested agent. Prefer Claude Code or Codex successors: an Antigravity one starts in
+   manual approval mode and will need the user. If no target pool reads `ok`, use one that reads `unknown` rather than running out. Hand back to an earlier session whenever `check_usage.py --pool <theirs> --room` says it has room again, using `sys_session_message`; the user authorizes this. If you receive a message
    starting `[model-router hand-back]`, resume the task from that brief. The user explicitly wants this to happen automatically so they are never left with a
    half-done change when a quota runs out.
 5. **Use both Claude meters.** Google AI Pro's Antigravity "Claude and GPT models" meter (`ag-claude`) runs the

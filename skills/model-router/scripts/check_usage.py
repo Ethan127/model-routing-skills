@@ -67,6 +67,10 @@ import time
 CACHE = pathlib.Path(os.environ.get("MODEL_ROUTER_CACHE", "~/.cache/model-router")).expanduser()
 CLAUDE_CACHE = CACHE / "claude-rate-limits.json"
 HISTORY = CACHE / "usage-history.jsonl"
+# Sandboxed harnesses (Codex's workspace-write sandbox) can't write to ~/.cache but can write to the temp dir.
+TMP_CACHE = pathlib.Path(tempfile.gettempdir()) / "model-router"
+AGY_CACHE_NAME = "agy-usage.json"
+AGY_CACHE_MAX_AGE_MIN = float(os.environ.get("MODEL_ROUTER_AGY_CACHE_MAX_AGE_MIN", 45))
 CHECK_EVERY = float(os.environ.get("MODEL_ROUTER_CHECK_EVERY_MIN", 20))
 HANDOFF_TAKES = float(os.environ.get("MODEL_ROUTER_HANDOFF_TAKES_MIN", 10))
 HORIZON = CHECK_EVERY + HANDOFF_TAKES
@@ -96,24 +100,45 @@ def length_from_name(name):
     return qty * _UNIT.get(unit, 0) or None
 
 
-def load_history():
-    if not HISTORY.exists():
-        return []
-    rows = []
-    for line in HISTORY.read_text().splitlines():
+def _cache_dirs():
+    return [CACHE] if CACHE == TMP_CACHE else [CACHE, TMP_CACHE]
+
+
+def _write_cache(name, text):
+    """Write to the first cache dir that accepts it. Never raises: a read-only sandbox must not break the check."""
+    for d in _cache_dirs():
         try:
-            r = json.loads(line)
-        except ValueError:
+            d.mkdir(parents=True, exist_ok=True)
+            (d / name).write_text(text)
+            return True
+        except OSError:
             continue
-        if NOW - r.get("t", 0) < 8 * 86400:
-            rows.append(r)
+    return False
+
+
+def load_history():
+    rows, seen = [], set()
+    for d in _cache_dirs():
+        try:
+            lines = (d / HISTORY.name).read_text().splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            key = (r.get("pool"), r.get("window"), r.get("used"), round(r.get("t", 0)))
+            if NOW - r.get("t", 0) < 8 * 86400 and key not in seen:
+                seen.add(key)
+                rows.append(r)
+    rows.sort(key=lambda r: r.get("t", 0))
     return rows
 
 
 def save_history(rows, new):
-    CACHE.mkdir(parents=True, exist_ok=True)
     keep = rows + new
-    HISTORY.write_text("".join(json.dumps(r) + "\n" for r in keep[-5000:]))
+    _write_cache(HISTORY.name, "".join(json.dumps(r) + "\n" for r in keep[-5000:]))
 
 
 def recent_rate(history, pool, name, resets_at, used, observed_at):
@@ -273,11 +298,37 @@ def codex(history):
                        {"plan": rl.get("plan_type"), "paid_credits": (rl.get("credits") or {}).get("has_credits")})
 
 
+def _agy_cached():
+    """Newest cached `agy usage` output: (text, observed_at) or (None, None)."""
+    best = (None, None)
+    for d in _cache_dirs():
+        try:
+            c = json.loads((d / AGY_CACHE_NAME).read_text())
+        except (OSError, ValueError):
+            continue
+        if c.get("out") and (best[1] is None or c.get("t", 0) > best[1]):
+            best = (c["out"], c.get("t", 0))
+    return best
+
+
 def agy(history):
+    out, obs, err = "", NOW, ""
     try:
         out = subprocess.run(["agy", "usage"], capture_output=True, text=True, timeout=60).stdout
     except (OSError, subprocess.TimeoutExpired) as e:
-        return [pool_record(p, [], f"agy usage failed: {e}", None) for p in ("gemini", "ag-claude")]
+        err = str(e)
+    if "%" in out:
+        _write_cache(AGY_CACHE_NAME, json.dumps({"t": NOW, "out": out}))
+    else:
+        # Inside a no-network sandbox `agy usage` prints nothing. Use a recent reading from an unsandboxed run.
+        cached, t = _agy_cached()
+        if cached and NOW - t <= AGY_CACHE_MAX_AGE_MIN * 60:
+            out, obs = cached, t
+        else:
+            why = err or "no output (no network in this sandbox?)"
+            age = "" if not cached else f"; cached reading is {(NOW - t) / 60:.0f} min old"
+            return [pool_record(p, [], f"agy usage failed: {why}{age}. Run check_usage.py outside the sandbox.", None)
+                    for p in ("gemini", "ag-claude")]
     meters = {}
     for line in out.splitlines():
         cols = [c.strip() for c in line.split("\t")]
@@ -289,11 +340,12 @@ def agy(history):
         name = re.sub(r"\s*(limit)?\s*(remaining|used)\s*$", "", label, flags=re.I).strip() or label
         meters.setdefault(meter, []).append(assess(
             "gemini" if meter.lower().startswith("gemini") else "ag-claude",
-            name, used, iso_to_ts(reset), length_from_name(label), NOW, history))
+            name, used, iso_to_ts(reset), length_from_name(label), obs, history))
     res = []
     for pool, label in (("gemini", "Gemini Models"), ("ag-claude", "Claude and GPT models")):
         ws = next((v for k, v in meters.items() if k.lower() == label.lower()), [])
-        res.append(pool_record(pool, ws, f"agy usage ({label})", NOW))
+        src = f"agy usage ({label})" + ("" if obs == NOW else f", cached {(NOW - obs) / 60:.0f} min ago")
+        res.append(pool_record(pool, ws, src, obs))
     return res
 
 
